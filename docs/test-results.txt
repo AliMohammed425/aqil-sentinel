@@ -1,0 +1,4 @@
+........                                                                 [100%]
+8 passed in 0.80s
+BLOCKED: Chromium navigation to local server returned ERR_BLOCKED_BY_ADMINISTRATOR; browser acceptance pending.
+PASS: node --check frontend/app.js

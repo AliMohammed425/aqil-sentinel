@@ -1,0 +1,22 @@
+import os, subprocess, sys, time
+from urllib.request import urlopen
+from playwright.sync_api import sync_playwright
+p=subprocess.Popen([sys.executable,'-m','uvicorn','backend.main:app','--host','127.0.0.1','--port','8765'],env={**os.environ,'DATABASE_URL':''},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+try:
+    for _ in range(50):
+        try:
+            with urlopen('http://127.0.0.1:8765/api/v1/health',timeout=1): break
+        except OSError: time.sleep(.1)
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
+        page=browser.new_page(viewport={'width':1440,'height':1000}); errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto('http://127.0.0.1:8765/'); page.wait_for_function("document.querySelector('#health').textContent==='Online'")
+        assert page.locator('#db').inner_text()=='Not configured'
+        page.screenshot(path='docs/dashboard.png',full_page=True)
+        page.get_by_role('button',name='Development Roadmap',exact=True).click(); assert page.locator('.step').count()==26
+        page.get_by_role('button',name='Scan Center',exact=True).click(); assert 'intentionally locked' in page.locator('#content').inner_text()
+        page.get_by_role('button',name='Overview',exact=True).click(); page.get_by_role('button',name='Refresh status').click(); page.wait_for_function("document.querySelector('#health').textContent==='Online'")
+        assert not errors, errors
+        browser.close(); print('PASS: Chromium live API, dashboard, 26-phase roadmap, locked scan page, refresh, no JS page errors')
+finally:
+    p.terminate(); p.wait(timeout=5)
