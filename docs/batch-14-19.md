@@ -15,7 +15,7 @@ Version 0.10.0-dev adds signed events to existing exercises. Old plans remain re
 
 ## Local walkthrough
 
-1. Follow the [WSL setup](../README.md) in an isolated Compose project. Confirm migration 0010_factory. Use synthetic data only.
+1. Follow the [WSL setup](../README.md) in an isolated Compose project. Confirm migration 0011_skill_reviews. Use synthetic data only.
 2. For the full exercise use an Analyst and three separate enrolled Admin accounts. Before startup set AQIL_EXERCISE_RELEASE and AQIL_EXERCISE_DEPLOYMENT in the private environment to the respective reviewer usernames. The defaults leave both actions unavailable. These settings grant no account or production privileges. If independently provisioned reviewers are unavailable, stop at validation and use the automated tests for the remaining transitions.
 3. In CIS Assessments submit a reference exercise. A separate Admin reviews the digest under Approvals, prepares the candidate in the relevant factory and runs candidate checks under Validation. The archive contains exercise metadata only. VM downloads contain JSON plans. Neither should be executed.
 4. Have the two assigned reviewers consider release and deployment in order. Record the runtime result as the deployment reviewer. Repeat with hardening failure to see quarantine or runtime drift to record simulated rollback. Use separate exercises for changes. The rebuild reviewer may revoke before deployment. The one-hour limit starts at submission. Recording rollback after detected drift remains possible after expiry.

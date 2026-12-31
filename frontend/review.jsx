@@ -1,3 +1,4 @@
+import SkillTrials from "./skill-trials";
 import { useState, useEffect } from "react";
 
 async function api(path, body, expired) {
@@ -13,6 +14,7 @@ async function api(path, body, expired) {
       {
         403: "Access or model policy denied this request.",
         404: "Artifact unavailable in your current scope.",
+        409: "Review or method changed. Refresh the library and try again.",
         422: "Check the CVE ID, package identifier and selected values.",
         429: "Request limit reached. Try again later.",
         502: "Model output was unavailable or failed validation. No fallback was used.",
@@ -154,7 +156,69 @@ function Advisory({ expired }) {
     </article>
   );
 }
+function EvidenceExample({ name, cases }) {
+  const [scenario, choose] = useState("missing");
+  const example = cases[scenario];
+  return (
+    <section aria-label={name + " synthetic comparison"}>
+      <h4>Synthetic evidence comparison</h4>
+      <p>
+        Illustrative values only. No model, tools or assigned data are used. A
+        match does not establish compliance.
+      </p>
+      <label>
+        Example for {name}
+        <select value={scenario} onChange={(e) => choose(e.target.value)}>
+          <option value="missing">Missing evidence</option>
+          <option value="conflicting">Conflicting evidence</option>
+          <option value="matching">Matching evidence</option>
+        </select>
+      </label>
+      <div className="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Evidence</th>
+              <th>Expected</th>
+              <th>Observed</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {example.checks.map((c) => (
+              <tr key={c.requirement}>
+                <th scope="row">
+                  {c.requirement}
+                  <br />
+                  <small>{c.field}</small>
+                </th>
+                <td>{JSON.stringify(c.expected)}</td>
+                <td>
+                  {c.state === "missing"
+                    ? "Unavailable"
+                    : JSON.stringify(c.observed)}
+                </td>
+                <td>{c.state}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <small>Example SHA-256 · {example.sha256}</small>
+      <button
+        type="button"
+        onClick={() =>
+          download(example, name + "-" + scenario + "-synthetic.json")
+        }
+      >
+        Download synthetic example
+      </button>
+    </section>
+  );
+}
 export default function Review({ phase, me, onExpired }) {
+  const [examples, showExamples] = useState({});
+  const [catalog, showCatalog] = useState([]);
   const [models, load] = useState(null),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -163,9 +227,16 @@ export default function Review({ phase, me, onExpired }) {
   useEffect(() => {
     let current = true;
     if (phase !== 11 && allowed)
-      api("models", null, onExpired)
+      Promise.all([
+        api("models", null, onExpired),
+        phase === 13 ? api("skills", null, onExpired) : null,
+      ])
         .then((v) => {
-          if (current) load(v);
+          if (current) {
+            load(v[0]);
+            showCatalog(v[1]?.skills || []);
+            showExamples(v[1]?.examples || {});
+          }
         })
         .catch((e) => {
           if (current) fail(e.message);
@@ -187,7 +258,18 @@ export default function Review({ phase, me, onExpired }) {
     }
   }
   if (phase === 11) return <Advisory expired={onExpired} />;
+  if (phase === 13 && me.role === "Auditor")
+    return (
+      <article className="card exercise">
+        <SkillTrials request={api} onExpired={onExpired} />
+      </article>
+    );
   if (!allowed) return <p>Review access is limited by your role.</p>;
+  const active = catalog.find(
+    (s) =>
+      s.id === "assigned-evidence" &&
+      s.review_state === "existing read-only policy",
+  );
   const ids = me.assets.filter((id) =>
     /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id),
   );
@@ -248,6 +330,35 @@ export default function Review({ phase, me, onExpired }) {
             Read assigned inventory, CIS-CAT, CVE and evidence summaries. An
             optional local model receives aggregate counts and flags only.
           </p>
+          <h3>AI Skills Library</h3>
+          <p>
+            Only assigned evidence review is available. Pending methods cannot
+            run or grant access.
+          </p>
+          <details>
+            <summary>Browse {catalog.length} versioned methods</summary>
+            {catalog.map((s) => (
+              <details key={s.sha256}>
+                <summary>
+                  {s.id} · {s.version} · {s.review_state}
+                </summary>
+                <p>{s.methodology}</p>
+                <p>
+                  {s.owner} · {s.risk} risk · {s.test_state}
+                </p>
+                <p>Required evidence · {s.required_evidence.join(", ")}</p>
+                {examples[s.id] && (
+                  <EvidenceExample name={s.id} cases={examples[s.id]} />
+                )}
+                <p>Permitted reads · {s.tools.join(", ") || "None"}</p>
+                <details>
+                  <summary>Schemas, tests and digest</summary>
+                  <pre>{JSON.stringify(s, null, 2)}</pre>
+                </details>
+              </details>
+            ))}
+          </details>
+          <SkillTrials request={api} onExpired={onExpired} catalog={catalog} />
           {ids.length === 0 ? (
             <p>
               No assigned image IDs. Ask an administrator to review your scope.
@@ -257,10 +368,14 @@ export default function Review({ phase, me, onExpired }) {
               onChange={() => set(null)}
               onSubmit={(e) => {
                 e.preventDefault();
-                run(
-                  "analysis",
-                  Object.fromEntries(new FormData(e.currentTarget)),
-                );
+                run("analysis", {
+                  ...Object.fromEntries(new FormData(e.currentTarget)),
+                  skill: {
+                    id: active.id,
+                    version: active.version,
+                    sha256: active.sha256,
+                  },
+                });
               }}
             >
               <fieldset className="grid" disabled={busy}>
@@ -286,11 +401,16 @@ export default function Review({ phase, me, onExpired }) {
                   </select>
                 </label>
               </fieldset>
-              <button disabled={busy}>Review assigned evidence</button>
+              <button disabled={busy || !active}>
+                Review assigned evidence
+              </button>
             </form>
           )}
           {result && (
             <>
+              <p>
+                Method · {result.skill.id} · {result.skill.version}
+              </p>
               <h3>Human review required · {result.proposal.action}</h3>
               {result.gaps.map((g) => (
                 <p key={g}>{g}</p>

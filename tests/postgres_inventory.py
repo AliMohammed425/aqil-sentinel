@@ -203,6 +203,26 @@ def browse(user):
         page.get_by_role("button", name="vm2").click(timeout=6000)
         expect(page.get_by_role("heading", name="vm2 ·")).to_be_visible()
         page.get_by_role("button", name="AI Analyst", exact=True).click(timeout=6000)
+        expect(page.get_by_role("heading", name="AI Skills Library")).to_be_visible()
+        page.get_by_text("Browse 17 versioned methods").click()
+        expect(page.get_by_text("image-rebuilding · 1.0.0 · pending")).to_be_visible()
+        page.get_by_text("image-rebuilding · 1.0.0 · pending").click()
+        sample = page.get_by_role(
+            "region", name="image-rebuilding synthetic comparison"
+        )
+        selector = sample.get_by_role("combobox")
+        expect(sample.get_by_text("missing", exact=True)).to_be_visible()
+        selector.select_option("conflicting")
+        expect(sample.get_by_text("conflict", exact=True)).to_be_visible()
+        selector.select_option("matching")
+        expect(sample.get_by_text("matched", exact=True)).to_have_count(3)
+        with page.expect_download() as exported:
+            sample.get_by_role("button", name="Download synthetic example").click()
+        assert (
+            exported.value.suggested_filename
+            == "image-rebuilding-matching-synthetic.json"
+        )
+        print("PASS synthetic skill examples and download")
         page.get_by_role("button", name="Review assigned evidence").click(timeout=6000)
         expect(
             page.get_by_text("Human review required · review vendor guidance")
@@ -372,6 +392,65 @@ def browser_factory(user, base):
     )
 
 
+def browser_skill_trials(author, reviewer):
+    from playwright.sync_api import expect, sync_playwright
+
+    def serve(route):
+        req = route.request
+        assert req.url.startswith("https://localhost/")
+        if req.method == "POST":
+            assert req.url.startswith("https://localhost/api/v1/review/trials")
+            response = viewer.post(req.url, json=req.post_data_json)
+        else:
+            assert req.method == "GET"
+            response = viewer.get(req.url)
+        route.fulfill(
+            status=response.status_code,
+            body=response.content,
+            content_type=response.headers.get(
+                "content-type", "application/octet-stream"
+            ),
+        )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for viewer in [author, reviewer]:
+            page = browser.new_page()
+            page.set_default_timeout(9000)
+            page.route("**/*", serve)
+            page.goto("https://localhost/")
+            page.get_by_role("button", name="AI Analyst", exact=True).click()
+            section = page.get_by_role("region", name="Synthetic review history")
+            if viewer is author:
+                section.get_by_label("Method to simulate").select_option(
+                    "image-rebuilding"
+                )
+                section.get_by_label("immutable parent").select_option("matching")
+                section.get_by_label("reviewed recipe").select_option("conflicting")
+                section.get_by_role("button", name="Save synthetic comparison").click()
+                expect(
+                    section.get_by_text("Comparison saved", exact=False)
+                ).to_be_visible()
+                expect(
+                    section.get_by_text(
+                        "reviewed recipe · review discrepancy", exact=False
+                    )
+                ).to_be_visible()
+                expect(
+                    section.get_by_role("button", name="Record reproduced result")
+                ).to_have_count(0)
+            else:
+                section.get_by_text("Awaiting review", exact=False).click()
+                section.get_by_role("button", name="Record reproduced result").click()
+                expect(
+                    section.get_by_text("Review recorded", exact=False)
+                ).to_be_visible()
+                expect(section.get_by_text("Checked by", exact=False)).to_be_visible()
+            page.close()
+        browser.close()
+    print("PASS Chromium mixed evidence, follow-up and separate reviewer")
+
+
 def exercise(cid, uri, password):
     url = uri.replace("postgresql://", "postgresql+psycopg://")
     os.environ.update(DATABASE_URL=url, IDENTITY_KEY=secrets.token_hex(32))
@@ -457,10 +536,44 @@ def exercise(cid, uri, password):
     assert user.post(analysis, json={"artifact": child}).status_code == 404
     with psycopg.connect(uri) as db:
         initial = db.execute("SELECT count(*) FROM mcp_grants").fetchone()
-    answer = user.post(analysis, json={"artifact": str(source)})
+    from backend.skills import reference
+
+    catalog = user.get("https://localhost/api/v1/review/skills").json()["skills"]
+    active = reference(catalog[0])
+    for denied in (
+        reference(catalog[1]),
+        active | {"id": "unknown"},
+        active | {"version": "9.0.0"},
+        active | {"sha256": "0" * 64},
+    ):
+        assert (
+            user.post(
+                analysis, json={"artifact": str(source), "skill": denied}
+            ).status_code
+            == 403
+        )
+    answer = user.post(analysis, json={"artifact": str(source), "skill": active})
     assert answer.status_code == 200, answer.status_code
     assert "redact-me" not in answer.text and "object_ref" not in answer.text
     assert answer.json()["facts"]["finding_count"] == 1
+    assert answer.json()["skill"] == active
+    assert answer.json()["tool_versions"] == catalog[0]["tools"]
+    from backend.assessment import fingerprint
+
+    assert answer.json()["source_digests"] == {
+        k: fingerprint(v) for k, v in answer.json()["evidence"].items()
+    }
+    with psycopg.connect(uri) as owner:
+        history = owner.execute(
+            "SELECT event::jsonb->>'action', event::jsonb->>'target' FROM identity_audit WHERE event::jsonb->>'actor'='person'"
+        ).fetchall()
+        assert ("skill.review", active["sha256"]) in history
+        assert history.count(("skill.denied", "403")) >= 4
+        assert all(
+            ("review.read." + tool, str(source)) in history
+            for tool in answer.json()["tools"]
+        )
+    print("PASS versioned skill selection, rejection audit and scoped tool records")
     review_adapter(user, uri, source)
     assert len(answer.json()["tools"]) == 4 and not answer.json()["operations_enabled"]
     with psycopg.connect(uri) as db:
@@ -666,6 +779,39 @@ def exercise(cid, uri, password):
     ):
         web.execute("UPDATE factory_events SET signature=signature")
     print("PASS signed factory event permissions and rollback protection")
+    trials = "https://localhost/api/v1/review/trials"
+    if os.getenv("AQIL_TEST_INVENTORY_BROWSER") == "1":
+        browser_skill_trials(author, user)
+    else:
+        from backend.skills import catalog, reference
+
+        response = author.post(
+            trials,
+            json={
+                "skill": reference(catalog()[1]),
+                "conditions": ["matching", "missing", "conflicting"],
+            },
+        )
+        assert response.status_code == 201
+    with psycopg.connect(uri) as db:
+        original_trials = db.execute(
+            "SELECT record,signature FROM skill_reviews ORDER BY stage"
+        ).fetchall()
+        assert original_trials
+        with pytest.raises(errors.CheckViolation), db.transaction():
+            db.execute("DELETE FROM skill_reviews")
+    with (
+        psycopg.connect(
+            uri.replace("postgres:" + password, "aqil_web_local:" + web_password)
+        ) as web,
+        pytest.raises(errors.InsufficientPrivilege),
+        web.transaction(),
+    ):
+        web.execute("UPDATE skill_reviews SET signature=signature")
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(RuntimeError, match="Refusing to discard skill reviews"):
+        command.downgrade(cfg, "0010_factory")
+    os.environ["DATABASE_URL"] = web_url
     assert user.post("logout").status_code == 200
     assert (
         user.post(
@@ -714,6 +860,15 @@ def exercise(cid, uri, password):
             {"record": json.loads(raw), "signature": sig} for raw, sig in events
         ] == original_events
         print("PASS exact factory history and signatures recovered")
+        assert (
+            db.execute(
+                "SELECT record,signature FROM skill_reviews ORDER BY stage"
+            ).fetchall()
+            == original_trials
+        )
+        print(
+            "PASS skill review mutation denial, downgrade protection and exact recovery"
+        )
         assert json.loads(restored) == original_request
         print(
             "PASS restricted lifecycle exercise retention, downgrade refusal and exact recovery"

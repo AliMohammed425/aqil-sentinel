@@ -12,7 +12,16 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import exercises, federation, gateway, identity, inventory, review, scanners
+from backend import (
+    exercises,
+    federation,
+    gateway,
+    identity,
+    inventory,
+    review,
+    scanners,
+    skill_reviews,
+)
 from backend.adapters import api as adapters
 
 VERSION = "0.10.0-dev"
@@ -37,6 +46,7 @@ app.include_router(inventory.router)
 app.include_router(scanners.router)
 app.include_router(exercises.router)
 app.include_router(review.router)
+app.include_router(skill_reviews.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -118,7 +128,7 @@ def ready():
                 conn.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                != "0010_factory"
+                != "0011_skill_reviews"
             ):
                 return JSONResponse(status_code=503, content={"status": "not_ready", "database": "schema_mismatch"})
             if conn.dialect.name != "postgresql":
@@ -163,6 +173,10 @@ def ready():
             conn.execute(text("SELECT id FROM review_exercises WHERE 1=0"))
             if not conn.scalar(text("""
                 SELECT row_security_active('public.review_exercises')
+                AND row_security_active('public.skill_reviews')
+                AND has_table_privilege('public.skill_reviews', 'SELECT')
+                AND has_table_privilege('public.skill_reviews', 'INSERT')
+                AND NOT has_table_privilege('public.skill_reviews', 'UPDATE,DELETE,TRUNCATE')
                 AND row_security_active('public.factory_events')
                 AND has_table_privilege('public.factory_events', 'SELECT')
                 AND has_table_privilege('public.factory_events', 'INSERT')

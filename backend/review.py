@@ -2,25 +2,35 @@
 
 import json
 from types import SimpleNamespace
-from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import exercises, gateway, identity
+from . import exercises, gateway, identity, skill_examples, skills
 from .assessment import fingerprint
 from .intelligence import Inquiry, lookup
 from .model_policy import evaluate, permitted, registry, suggest
 from .security import audit, digest
 
 router = APIRouter(prefix="/api/v1/review", tags=["Evidence review"])
-TOOLS = ("inventory.get", "cat.list", "cve.list", "evidence.list")
+TOOLS = skills.TOOLS
 
 
-class Analysis(identity.Body):
-    artifact: UUID
-    model: identity.Name = "rules"
+class Analysis(skills.Inputs):
+    skill: skills.Reference | None = None
+
+
+@router.get("/skills")
+def library(request: Request, store: identity.Store):
+    with store.begin() as db:
+        exercises.principal(db, request, "ai.analyze")
+        entries = skills.catalog()
+        return {
+            "skills": entries,
+            "examples": skill_examples.examples(entries),
+            "operations_enabled": False,
+        }
 
 
 def limited(db, user, operation):
@@ -125,11 +135,7 @@ def collect(db, user, request, artifact):
         db.execute(
             text("DELETE FROM mcp_grants WHERE digest=:token"), {"token": hashed}
         )
-        data = None if result["isError"] else json.loads(result["content"][0]["text"])
-        if tool == "inventory.get" and (
-            not data or data.get("artifact_id") != artifact
-        ):
-            raise HTTPException(404, "Artifact unavailable")
+        data = skills.read(tool, result, artifact)
         audit(db, user.username, "review.read." + tool, artifact)
         evidence[tool] = data
     return evidence
@@ -156,12 +162,23 @@ def summarize(records):
 @router.post("/analysis")
 def analyze(body: Analysis, request: Request, store: identity.Store):
     artifact = str(body.artifact)
+    user = None
     try:
         with store.begin() as db:
             user = scoped(db, request, artifact)
             limited(db, user, "analysis")
+            skill = skills.resolve(body.skill)
+            ref = skills.reference(skill)
+            if list(skill["tools"]) != [tool + "@1" for tool in TOOLS]:
+                raise HTTPException(403, "Tool policy changed")
             records = collect(db, user, request, artifact)
             audit(db, user.username, "analysis.request", body.model)
+            audit(db, user.username, "skill.review", ref["sha256"])
+    except HTTPException as exc:
+        if user is not None:
+            with store.begin() as db:
+                audit(db, user.username, "skill.denied", str(exc.status_code))
+        raise
     except SQLAlchemyError:
         raise HTTPException(503, "Scoped evidence unavailable") from None
     gaps = summarize(records)
@@ -186,6 +203,8 @@ def analyze(body: Analysis, request: Request, store: identity.Store):
                 if select(body.model)[1] != stamp:
                     raise HTTPException(409, "Model policy changed")
         proposal = suggest(facts, action, profile)
+        if proposal != {"action": action, "citations": [fingerprint(facts)]}:
+            raise HTTPException(502, "Unsupported recommendation")
     except HTTPException:
         with store.begin() as db:
             audit(db, user.username, "analysis.denied", body.model)
@@ -209,6 +228,8 @@ def analyze(body: Analysis, request: Request, store: identity.Store):
         )
     with store.begin() as db:
         current = scoped(db, request, artifact)
+        if skills.resolve(body.skill) != skill:
+            raise HTTPException(409, "Skill changed")
         if current.username != user.username:
             raise HTTPException(403)
         if profile and select(body.model)[1] != stamp:
@@ -219,6 +240,7 @@ def analyze(body: Analysis, request: Request, store: identity.Store):
             "analysis.completed",
             fingerprint(
                 {
+                    "skill": ref,
                     "artifact": artifact,
                     "model": body.model,
                     "records": records,
@@ -228,6 +250,9 @@ def analyze(body: Analysis, request: Request, store: identity.Store):
         )
     return {
         "artifact": artifact,
+        "skill": ref,
+        "tool_versions": skill["tools"],
+        "source_digests": {name: fingerprint(value) for name, value in records.items()},
         "model": body.model,
         "version": profile.version if profile else "rules-v1",
         "policy": stamp,

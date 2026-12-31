@@ -2,7 +2,7 @@
 
 ## Release notes and setup
 
-The 0.10.0-dev integration branch adds six read-only Governance views and a runtime advisory scenario. No new dependencies, background workers, privileges or migrations are required. Use the [WSL setup](../README.md) with migration 0010_factory and synthetic accounts. Follow the [factory walkthrough](batch-14-19.md) to exercise runtime checks. Keep operational access disabled.
+The 0.10.0-dev integration branch adds six read-only Governance views and a runtime advisory scenario. No new dependencies, background workers, privileges or migrations are required. Use the [WSL setup](../README.md) with migration 0011_skill_reviews and synthetic accounts. Follow the [factory walkthrough](batch-14-19.md) to exercise runtime checks. Keep operational access disabled.
 
 The existing exercise list and signed export include report.assurance. Its as_of value is a Unix timestamp in seconds. Refresh to recompute the view. Retain signed downloads for historical comparison. The list remains scoped to the current reviewer and paginated.
 
