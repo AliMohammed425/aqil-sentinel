@@ -10,7 +10,7 @@
 | 5 | v0.5.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `85ef45b`) |
 | 6 | v0.6.0-dev | Accepted by product owner 2026-12-31 with live cloud validation deferred (reviewed commit `a817d15`) |
 | 7 | v0.7.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `e26ceb4`) |
-| 8 | v0.8.0-dev | Development authorized after repository sync. Acceptance pending |
+| 8 | v0.8.0-dev | Submitted for review after repository sync. Acceptance pending |
 | 9–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
 ## Phase 7 acceptance
@@ -89,3 +89,10 @@ Initial runnable application, responsive charcoal/cobalt navigation, live health
 
 ### Phase 1 security review
 Local-only unauthenticated service; no operational endpoints or real security data. Basic security response headers and request correlation. No credential defaults. No production TLS, identity, durable audit trail, tenant isolation, or dependency vulnerability certification yet. Do not expose to a network. Dependency pins are not a full transitive lock or security review. Docker base and database images are not digest-pinned for this development build.
+
+## Phase 8 review
+
+- [x] Verify local and GitHub phase branches through Phase 7 before development.
+- [x] Verify history after restart and restore, scoped versions, hidden links and revocation.
+- [x] Exercise Chromium navigation and local Compose readiness.
+- [ ] Owner acceptance of [image inventory](phase-8.md) after reviewing [results](test-results.txt). Phase 9 remains locked.

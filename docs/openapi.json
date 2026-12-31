@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AQIL Sentinel",
-    "description": "Phase 7 private infrastructure adapters; no operational security actions.",
-    "version": "0.7.0-dev"
+    "description": "Phase 8 scoped image inventory; no operational security actions.",
+    "version": "0.8.0-dev"
   },
   "paths": {
     "/api/v1/identity/login": {
@@ -827,6 +827,128 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory": {
+      "get": {
+        "tags": [
+          "Image inventory"
+        ],
+        "summary": "Images",
+        "description": "List assigned artifacts, ordered by family and version creation time.",
+        "operationId": "images_api_v1_inventory_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/{artifact_id}": {
+      "get": {
+        "tags": [
+          "Image inventory"
+        ],
+        "summary": "Detail",
+        "description": "Read one artifact and one page of scoped history.",
+        "operationId": "detail_api_v1_inventory__artifact_id__get",
+        "parameters": [
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Artifact Id"
+            }
+          },
+          {
+            "name": "section",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "versions",
+                "lineage",
+                "observations",
+                "scans",
+                "findings",
+                "sboms",
+                "software",
+                "evidence",
+                "approvals",
+                "builds",
+                "releases",
+                "deployments"
+              ],
+              "type": "string",
+              "default": "versions",
+              "title": "Section"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",

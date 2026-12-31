@@ -60,6 +60,7 @@ def provision(url, password):
         )
         conn.execute("GRANT SELECT,INSERT,DELETE ON mcp_grants TO aqil_web_local")
         conn.execute("GRANT EXECUTE ON FUNCTION mcp_read(text) TO aqil_web_local")
+        conn.execute("GRANT EXECUTE ON FUNCTION inventory_read(text,uuid,text,integer) TO aqil_web_local")
         conn.execute("GRANT USAGE ON SEQUENCE identity_audit_id_seq TO aqil_web_local")
 
 

@@ -167,6 +167,36 @@ def check(db, source):
         db.execute("RESET ROLE")
 
 
+def browse(user):
+    """Serve the static export through the authenticated in-process ASGI client."""
+    from playwright.sync_api import expect, sync_playwright
+
+    def serve(route):
+        assert route.request.method == "GET"
+        assert route.request.url.startswith("https://localhost/")
+        response = user.get(route.request.url)
+        route.fulfill(
+            status=response.status_code,
+            body=response.content,
+            content_type=response.headers.get(
+                "content-type", "application/octet-stream"
+            ),
+        )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.route("**/*", serve)
+        page.goto("https://localhost/")
+        page.get_by_role("button", name="Image Inventory").click(timeout=6000)
+        page.get_by_role("button", name="vm1").click(timeout=6000)
+        page.get_by_label("History").select_option("lineage", timeout=6000)
+        page.get_by_role("button", name="vm2").click(timeout=6000)
+        expect(page.get_by_role("heading", name="vm2 ·")).to_be_visible()
+        browser.close()
+    print("PASS Chromium inventory and child navigation")
+
+
 def exercise(cid, uri, password):
     url = uri.replace("postgresql://", "postgresql+psycopg://")
     os.environ.update(DATABASE_URL=url, IDENTITY_KEY=secrets.token_hex(32))
@@ -183,6 +213,14 @@ def exercise(cid, uri, password):
     provision(url, web_password)
     with psycopg.connect(uri) as db:
         source = seed(db)
+    docker("restart", cid)
+    port = wait_for_database(cid)
+    uri = f"postgresql://postgres:{password}@127.0.0.1:{port}/inventory"
+    url = uri.replace("postgresql://", "postgresql+psycopg://")
+    os.environ["DATABASE_URL"] = url
+    with psycopg.connect(uri) as db:
+        check(db, source)
+        child = str(db.execute("select child_id from artifact_lineage").fetchone()[0])
     with pytest.raises(RuntimeError, match="Refusing to discard"):
         command.downgrade(cfg, "0003_identity")
     with psycopg.connect(uri) as db:
@@ -201,8 +239,9 @@ def exercise(cid, uri, password):
 
     web_url = url.replace("postgres:" + password, "aqil_web_local:" + web_password)
     os.environ.update(DATABASE_URL=web_url, AUTH_MODE="local")
-    from backend import main
     from fastapi.testclient import TestClient
+
+    from backend import main
 
     main.URL = web_url
     api = TestClient(main.app)
@@ -228,11 +267,62 @@ def exercise(cid, uri, password):
     assert user.get("users").status_code == 200
     import json
 
+    inventory = "https://localhost/api/v1/inventory"
+    detail = f"{inventory}/{source}"
+    assert api.get(inventory).status_code == 401
+    assert user.get(inventory).json()["items"] == []
+    assert user.get(detail).status_code == 404
+
     with psycopg.connect(uri) as db:
         db.execute(
             "UPDATE local_accounts SET assets=%s WHERE username='person'",
             (json.dumps([str(source)]),),
         )
+    listing = user.get(inventory)
+    assert listing.status_code == 200, listing.status_code
+    assert [r["id"] for r in listing.json()["items"]] == [str(source)]
+    assert user.get(inventory + "?offset=1").json()["items"] == []
+    assert user.get(inventory + "/" + child).status_code == 404
+    assert user.get(detail + "?section=invalid").status_code == 422
+    from typing import get_args
+
+    from backend.inventory import Section
+
+    history = {}
+    for section in get_args(Section):
+        response = user.get(detail, params={"section": section})
+        assert response.status_code == 200, section
+        for hidden in (child, "vm2", "raw_finding", "object_ref", "credential_ref"):
+            assert hidden not in response.text
+        history[section] = response.json()["items"]
+    assert len(history["versions"]) == 1
+    assert history["lineage"] == []
+    assert sorted(row["outcome"] for row in history["scans"]) == [
+        "completed",
+        "completed",
+        "failed",
+    ]
+    with psycopg.connect(uri, autocommit=True) as db:
+        db.execute(
+            "UPDATE local_accounts SET assets=%s WHERE username='person'",
+            (json.dumps([str(source), child]),),
+        )
+        assert len(user.get(detail).json()["items"]) == 2
+        if os.getenv("AQIL_TEST_INVENTORY_BROWSER") == "1":
+            browse(user)
+        assert (
+            user.get(detail + "?section=lineage").json()["items"][0]["artifact_id"]
+            == child
+        )
+        assert user.get(inventory + "/" + child + "?section=lineage").json()["items"][
+            0
+        ]["artifact_id"] == str(source)
+        db.execute(
+            "UPDATE local_accounts SET assets=%s WHERE username='person'",
+            (json.dumps([str(source)]),),
+        )
+    assert user.get(detail + "?section=lineage").json()["items"] == []
+    print("PASS restart, inventory scope and history")
     for name in ("inventory.get", "cat.list", "cve.list", "evidence.list"):
         grant = user.post(
             "https://localhost/api/v1/mcp/grants",
@@ -336,6 +426,29 @@ def exercise(cid, uri, password):
     print("PASS restored assessment history, lineage, audit and tenant isolation")
 
 
+def wait_for_database(cid):
+    port = docker("port", cid, "5432/tcp").split(":")[-1]
+    for _ in range(60):
+        try:
+            docker(
+                "exec",
+                cid,
+                "pg_isready",
+                "-h",
+                "127.0.0.1",
+                "-U",
+                "postgres",
+                "-d",
+                "inventory",
+            )
+            break
+        except subprocess.CalledProcessError:
+            time.sleep(0.5)
+    else:
+        raise RuntimeError("Disposable database unavailable")
+    return port
+
+
 def main():
     password = secrets.token_hex(32)
     cid = docker(
@@ -348,31 +461,11 @@ def main():
         "POSTGRES_DB=inventory",
         "-p",
         "127.0.0.1::5432",
-        "--tmpfs",
-        "/var/lib/postgresql/data",
         "postgres:17",
         env={**os.environ, "POSTGRES_PASSWORD": password},
     )
     try:
-        port = docker("port", cid, "5432/tcp").split(":")[-1]
-        for _ in range(60):
-            try:
-                docker(
-                    "exec",
-                    cid,
-                    "pg_isready",
-                    "-h",
-                    "127.0.0.1",
-                    "-U",
-                    "postgres",
-                    "-d",
-                    "inventory",
-                )
-                break
-            except subprocess.CalledProcessError:
-                time.sleep(0.5)
-        else:
-            raise RuntimeError("Disposable database unavailable")
+        port = wait_for_database(cid)
         exercise(
             cid,
             f"postgresql://postgres:{password}@127.0.0.1:{port}/inventory",

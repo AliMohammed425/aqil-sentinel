@@ -11,7 +11,7 @@ These instructions apply repository-wide. Follow the product owner's explicit ph
 - Phase 5 (v0.5.0-dev): accepted by the owner on 2026-12-31. Phase 5 checks remain synthetic. See docs/phase-5.md.
 - Phase 6 (v0.6.0-dev): accepted by the owner on 2026-12-31 with live cloud validation deferred. Only offline checks are configured. See docs/phase-6.md. No live provider access was authorized.
 - Phase 7 (v0.7.0-dev): accepted by the owner on 2026-12-31. Live infrastructure remains unverified and unauthorized. See docs/phase-7.md for offline adapter checks.
-- Phase 8: development authorized following repository sync. Acceptance pending. No scans or operational workflows.
+- Phase 8 (v0.8.0-dev): read-only inventory submitted for review after repository sync. See docs/phase-8.md. Acceptance pending. No scans or operational workflows.
 - Phases 9–25: the owner requested sequential development through Phase 25 on 2026-12-31. Each phase remains locked until explicit acceptance of its predecessor. Never infer acceptance or deployment permission.
 - Update this status and the approval register only with documented owner authorization. Never fabricate approvals, merge a phase automatically, or bypass validation.
 

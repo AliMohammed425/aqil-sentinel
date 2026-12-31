@@ -446,3 +446,17 @@ td button {
     min-width: 0;
   }
 }
+
+.image-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 18px;
+}
+.image-details dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.image-details dd {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}

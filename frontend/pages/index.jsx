@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   LockKeyhole,
   Plug,
+  Layers,
   Boxes,
   LayoutDashboard,
   UsersRound,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   Menu,
 } from "lucide-react";
+import Inventory from "../inventory";
 import Adapters from "../adapters";
 import Gateway from "../gateway";
 import Auth, { Brand } from "../auth";
@@ -22,6 +24,7 @@ import { api } from "../api";
 
 const icons = {
   Overview: LayoutDashboard,
+  "Image Inventory": Layers,
   "MCP Gateway": Plug,
   "Infrastructure Integrations": Boxes,
   "Development Roadmap": Map,
@@ -139,7 +142,13 @@ export default function Home() {
     const check = async () => {
       try {
         const user = await api("me");
-        if (active && (user.username !== me.username || user.role !== me.role))
+        if (
+          active &&
+          (user.username !== me.username ||
+            user.role !== me.role ||
+            user.kind !== me.kind ||
+            JSON.stringify(user.assets) !== JSON.stringify(me.assets))
+        )
           clear();
       } catch {
         if (active) clear();
@@ -168,7 +177,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>AQIL Sentinel · Identity &amp; access</title>
+        <title>AQIL Sentinel · Image inventory</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       {name === "Sign in" ? (
@@ -198,6 +207,8 @@ export default function Home() {
                       ? [["Audit log", 2]]
                       : []),
                   ].map(([title, n]) => {
+                    if (n === 8 && (!me || me.kind === "emergency"))
+                      return null;
                     if (n === 5 && !adaptersAllowed) return null;
                     if (title === "Local Users" && !admin) return null;
                     if (title === "MCP Gateway" && !me) return null;
@@ -219,7 +230,7 @@ export default function Home() {
           </aside>
           <main>
             <header>
-              <small>Development workspace / Phase 7</small>
+              <small>Development workspace / Phase 8</small>
               <div className="bar">
                 {me && (
                   <span>
@@ -277,6 +288,10 @@ export default function Home() {
                 )
               ) : name === "MCP Gateway" && me ? (
                 <Gateway me={me} onExpired={clear} />
+              ) : name === "Image Inventory" &&
+                me &&
+                me.kind !== "emergency" ? (
+                <Inventory onExpired={clear} />
               ) : phase === 5 && adaptersAllowed ? (
                 <Adapters onExpired={clear} />
               ) : phase === 2 && admin ? (
