@@ -144,3 +144,17 @@ Development approval remains continuous. These results record local validation o
 - [x] Phase 19 · Test reviewer separation, clean runtime and rollback after drift.
 - [ ] Complete the live checks and security review for operational use listed in the [batch guide](batch-14-19.md).
 - [ ] Record owner acceptance separately. Continuous development authorization remains in effect.
+
+## Phases 20–25 · Development review
+
+- [x] Phase 20 · Verify platform exclusions and missing-evidence handling in synthetic coverage.
+- [x] Phase 21 · Verify signed report digests and reject an inconsistent score even with a valid test signature.
+- [x] Phase 22 · Link a synthetic advisory to the runtime instance, require rollback and check review deadlines.
+- [x] Phase 23 · Check simulated exception expiry, citation status and open risk reporting.
+- [x] Phase 24 · Exercise role restrictions, invalid inputs, signature failures and checkpoint outcomes.
+- [x] Phase 25 · Document pilot responsibilities and verify that a successful local rehearsal leaves production blocked.
+- [ ] Verify framework rights and applicability, native evidence, ongoing monitoring and model oversight.
+- [ ] Complete independent security review, residual risk acceptance, site recovery and staffed pilot validation.
+- [ ] Record product owner and separate production decisions. No operational approval is implied.
+
+See the [batch guide](batch-20-25.md) for test scenarios and remaining work.

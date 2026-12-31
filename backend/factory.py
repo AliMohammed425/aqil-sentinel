@@ -199,6 +199,7 @@ def result_for(stage, item, progress):
             ("cis", "cve", "identity", "network", "inventory", "drift"), True
         )
         checks["drift"] = provenance["recipe"]["test_case"] != "runtime drift"
+        checks["cve"] = provenance["recipe"]["test_case"] != "runtime advisory"
         result.update(
             checkpoint=3,
             checks=checks,

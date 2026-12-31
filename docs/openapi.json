@@ -1758,7 +1758,8 @@
               "new finding",
               "secret finding",
               "functional failure",
-              "runtime drift"
+              "runtime drift",
+              "runtime advisory"
             ],
             "title": "Test Case",
             "default": "reference"

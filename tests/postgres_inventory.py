@@ -353,6 +353,19 @@ def browser_factory(user, base):
         expect(
             page.get_by_role("button", name="Approve release rehearsal")
         ).to_have_count(0)
+        for tab, heading in [
+            ("Compliance Frameworks", "Fixture control coverage"),
+            ("Evidence Library", "Evidence digest index"),
+            ("Monitoring", "Observation schedule"),
+            ("AI Governance", "Open exercise risks"),
+            ("Integration Review", "Rehearsal checkpoints"),
+            ("Pilot Readiness", "Production blocked"),
+        ]:
+            click(tab)
+            expect(
+                page.get_by_role("heading", name=heading, exact=True).first
+            ).to_be_visible()
+        print("PASS Chromium assurance views and blocked production")
         browser.close()
     print(
         "PASS Chromium approval, OCI fixture, validation and independent release boundary"

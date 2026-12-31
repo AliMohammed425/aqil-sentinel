@@ -14,7 +14,7 @@ from pydantic import Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from . import factory, identity, recipes
+from . import assurance, factory, identity, recipes
 from .access import PERMISSIONS, Role
 from .assessment import canonical
 from .lifecycle import assess, evaluate
@@ -43,6 +43,7 @@ class Exercise(identity.Body):
         "secret finding",
         "functional failure",
         "runtime drift",
+        "runtime advisory",
     ] = "reference"
     kind: Literal["container", "vm"]
     provider: Literal["AWS", "Azure", "GCP", "OCI"]
@@ -149,6 +150,15 @@ def detail(db, user, exercise):
         report["checkpoints"]["candidate"] = status["validation"]["failed"]
     if status["runtime"]:
         report["checkpoints"]["runtime"] = status["runtime"]["failed"]
+    report["assurance"] = assurance.project(item, int(time.time()))
+    projection = report["assurance"]
+    watch = projection["monitoring"]
+    report["monitoring"] = watch | {"review": watch["matches"]}
+    report["governance"] = {
+        "exception": projection["oversight"]["exception"]["state"],
+        "model_oversight": "offline only",
+        "open_risks": projection["oversight"]["risks"],
+    }
     return item
 
 

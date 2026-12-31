@@ -100,6 +100,7 @@ def test_rehearsal(db, monkeypatch):
     assert report["candidate"]["candidate"] == prepared["candidate"]["candidate"]
     assert report["checkpoints"]["candidate"] == []
     assert report["checkpoints"]["runtime"] == ["drift"]
+    assert report["assurance"]["monitoring"]["drift"] == "detected"
     with pytest.raises(ValueError):
         verify(bundle, pub, artifact.content + b"x")
     assert auditor.get(base + "/candidate").content == artifact.content
@@ -176,6 +177,14 @@ def test_clean_runtime_and_corrupt_history(db, monkeypatch):
     state = advance(deployer, base, state, "runtime")
     assert state["state"] == "rehearsal complete" and not state["actions"]
     assert state["runtime"]["failed"] == []
+    from backend.assurance import project
+
+    item = author.get(base + "/export").json()["payload"]["exercise"]
+    a = item["report"]["assurance"]
+    assert a["pilot"]["local_checks_complete"] and not a["pilot"]["production"]
+    later = project(item, a["monitoring"]["next_review"])
+    assert later["monitoring"]["due"] and not later["integration"]["runtime"]
+    assert later["oversight"]["exception"]["state"] == "expired"
     if db.dialect.name == "sqlite":
         # The disposable SQLite fixture allows tampering to exercise signature verification.
         with db.begin() as conn:
@@ -185,3 +194,65 @@ def test_clean_runtime_and_corrupt_history(db, monkeypatch):
             )
         assert author.get(base + "/export").status_code == 503
         assert author.get(base + "/candidate").status_code == 503
+
+
+def test_runtime_advisory(db, monkeypatch):
+    author = login(db, "author", "Analyst")
+    builder = login(db, "builder", "Admin")
+    publisher = login(db, "publisher", "Admin")
+    deployer = login(db, "deployer", "Admin")
+    monkeypatch.setenv("AQIL_EXERCISE_RELEASE", "publisher")
+    monkeypatch.setenv("AQIL_EXERCISE_DEPLOYMENT", "deployer")
+    base, state = approved(author, builder, test_case="runtime advisory")
+    state = advance(builder, base, state, "prepare")
+    state = advance(builder, base, state, "validate")
+    state = advance(publisher, base, state, "release", "approve")
+    state = advance(deployer, base, state, "deployment", "approve")
+    state = advance(deployer, base, state, "runtime")
+    assert state["state"] == "rollback required"
+    a = author.get(base + "/export").json()["payload"]["exercise"]["report"][
+        "assurance"
+    ]
+    assert a["monitoring"]["matches"] == [
+        {
+            "advisory": "DEMO-RUNTIME",
+            "image": state["candidate"]["candidate"],
+            "instances": ["demo-runtime"],
+        }
+    ]
+    assert not a["integration"]["runtime"] and a["oversight"]["risks"]
+
+
+@pytest.mark.parametrize("kind,excluded", [("vm", "container"), ("container", "guest")])
+def test_assurance_scope(db, kind, excluded):
+    from backend.assessment import fingerprint
+
+    user = login(db, "author", "Analyst")
+    item = user.post(
+        URL, json=OPTIONS | {"kind": kind, "scenario": "missing evidence"}
+    ).json()
+    a = item["report"]["assurance"]
+    assert not a["integration"]["baseline"]
+    assert [c["id"] for c in a["controls"] if not c["applicable"]] == [excluded]
+    assert a["frameworks"]["fixture-security-v1"]["applicable"] == 5
+    assert a["frameworks"]["fixture-oversight-v1"]["percent"] < 100
+    assert a["monitoring"]["drift"] == "unknown"
+    assert a["oversight"]["exception"]["enforced"] is False
+    assert {
+        "section": "inventory",
+        "sha256": fingerprint(item["report"]["evidence"]["sbom"]),
+    } in a["manifest"]
+
+
+def test_signed_inconsistent_coverage(db):
+    from backend.assessment import canonical
+
+    author = login(db, "author", "Analyst")
+    item = author.post(URL, json=OPTIONS).json()
+    bundle = author.get(URL + "/" + item["request"]["id"] + "/export").json()
+    coverage = bundle["payload"]["exercise"]["report"]["assurance"]["frameworks"]
+    coverage["fixture-security-v1"]["percent"] = 100
+    signer = Ed25519PrivateKey.from_private_bytes(key("offline-exercise-export-v1"))
+    bundle["signature"] = signer.sign(canonical(bundle["payload"])).hex()
+    with pytest.raises(ValueError, match="Invalid assurance projection"):
+        verify(canonical(bundle), signer.public_key().public_bytes_raw().hex())

@@ -29,12 +29,12 @@ Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic 
 | 17 | Synthetic hardening and version checks for MySQL, Oracle, SQL Server, PostgreSQL and an application | Licensed baselines and vendor patch tests |
 | 18 | Signed candidate comparison and quarantine on failed checks | Functional, secrets, CIS and vulnerability rescans |
 | 19 | Separate release and deployment reviews, runtime drift and simulated rollback | Production signing, publishing, rollout and live runtime validation |
-| 20 | Demo control applicability and evidence coverage | Framework edition, rights and applicability review. No certification claim |
-| 21 | Signed exercise JSON, verifier and auditor access | Native formats, immutable object storage and production key custody |
-| 22 | Fixture package correlation, schedule and drift functions | Continuous feeds, scheduler and alert delivery |
-| 23 | Expiry checks, exercise risk list and oversight status | Durable risk owners, model evaluations and framework mapping |
-| 24 | API, permissions, browser, negative and recovery tests | Independent security testing and owner risk acceptance |
-| 25 | Pilot blockers and local recovery instructions below | Approved estate, staffed support, rehearsal and production acceptance |
+| 20 | Two fixture frameworks with scoped common controls and evidence coverage | Framework edition, rights and applicability review. No certification claim |
+| 21 | Signed section digests, recomputed coverage and auditor access | Native formats, immutable object storage and production key custody |
+| 22 | Runtime advisory correlation, review deadlines and on-screen drift alerts | Continuous feeds, scheduler and alert delivery |
+| 23 | Simulated expiry, stable risk IDs, role routing and citation checks | Durable risk owners, model evaluations and framework mapping |
+| 24 | Exercise checkpoint view, API, permissions, browser and recovery tests | Independent security testing and owner risk acceptance |
+| 25 | Role-specific pilot checklist and [runbook](batch-20-25.md) | Approved estate, staffed support, rehearsal and production acceptance |
 
 ## Security and API
 

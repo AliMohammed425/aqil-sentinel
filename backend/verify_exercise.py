@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from .assessment import canonical, fingerprint
+from .assurance import project
 
 
 def unique(pairs):
@@ -75,6 +76,10 @@ def verify(raw, public_key, candidate_file=None):
             previous = fingerprint(envelope)
         if previous != history["binding"] or prepared != history["candidate"]:
             raise ValueError("Invalid factory projection")
+    if "assurance" in report and report["assurance"] != project(
+        item, report["assurance"]["as_of"]
+    ):
+        raise ValueError("Invalid assurance projection")
     if candidate_file is not None:
         candidate = item.get("factory", {}).get("candidate")
         if (

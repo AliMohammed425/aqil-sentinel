@@ -4,6 +4,7 @@ Local development only. Phases 0–9 are approved with [live public cloud valida
 
 For local advisory lookup, model policy and read-only MCP analysis, see the [Phases 10–13 setup guide](docs/batch-10-13.md).
 See the [Phases 14–19 rehearsal guide](docs/batch-14-19.md) for offline candidate preparation, independent reviews and simulated rollback.
+See the [Phases 20–25 guide](docs/batch-20-25.md) for control coverage, signed evidence, monitoring, risk review and pilot planning.
 
 ## Start in WSL 2
 

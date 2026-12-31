@@ -1,3 +1,4 @@
+import Assurance from "./assurance";
 import Factory from "./factory";
 import Review from "./review";
 import ReportReview from "./report-review";
@@ -21,6 +22,7 @@ const fields = {
     "secret finding",
     "functional failure",
     "runtime drift",
+    "runtime advisory",
   ],
   engine: ["CIS-CAT", "OpenSCAP"],
   product: ["PostgreSQL", "MySQL", "Oracle", "SQL Server", "Application"],
@@ -38,12 +40,12 @@ const sections = {
   17: ["checks", "evidence"],
   18: ["advisory"],
   19: [],
-  20: ["framework", "readiness"],
+  20: [],
   21: ["evidence", "advisory", "candidate"],
-  22: ["monitoring"],
-  23: ["governance", "model"],
+  22: [],
+  23: ["model"],
   24: ["checkpoints", "release"],
-  25: ["pilot"],
+  25: [],
 };
 function title(s) {
   return s[0].toUpperCase() + s.slice(1).replaceAll("_", " ");
@@ -190,6 +192,7 @@ export default function Exercises({ me, phase, onExpired }) {
                 }
               />
             )}
+            {phase >= 20 && <Assurance phase={phase} data={r.assurance} />}
             {sections[phase].map((k) => (
               <details open key={k}>
                 <summary>{title(k)}</summary>
