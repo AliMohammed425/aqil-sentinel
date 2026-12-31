@@ -15,11 +15,18 @@ services:
   app:
     build: .
     environment:
+      IDENTITY_KEY: ${IDENTITY_KEY:?Set IDENTITY_KEY in .env}
+      AUTH_MODE: ${AUTH_MODE-local}
+      GATEWAY_ISSUER: ${GATEWAY_ISSUER:-}
+      GATEWAY_AUDIENCE: ${GATEWAY_AUDIENCE:-}
+      GATEWAY_PUBLIC_KEY: ${GATEWAY_PUBLIC_KEY:-}
+      GATEWAY_GROUPS: ${GATEWAY_GROUPS:-}
+      SCIM_TOKEN: ${SCIM_TOKEN:-}
       DATABASE_URL: postgresql+psycopg://sentinel:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/sentinel
     depends_on:
       db:
         condition: service_healthy
-    command: ["sh", "-c", "alembic upgrade head && exec uvicorn backend.main:app --host 0.0.0.0 --port 8000"]
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn backend.main:app --no-access-log --no-proxy-headers --host 0.0.0.0 --port 8000"]
     ports:
       - "127.0.0.1:8000:8000"
 volumes:

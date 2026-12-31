@@ -4,7 +4,9 @@
 !backend/*.py
 !migrations/env.py
 !migrations/versions/*.py
-!frontend/app.js
-!frontend/style.css
-!frontend/index.html
-**/__pycache__
+!frontend/package*.json
+!frontend/*.jsx
+!frontend/*.js
+!frontend/*.css
+!frontend/next.config.mjs
+!frontend/pages/*.jsx

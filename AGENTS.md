@@ -5,11 +5,12 @@ These instructions apply repository-wide. Follow the product owner's explicit ph
 
 - Phase 0: approved on 2026-12-30.
 - Phase 1 (v0.1.0): approved on 2026-12-31.
-- Phases 2–25: locked. Do not implement or enable them until the owner explicitly approves the preceding phase and authorizes the next one.
+- Phase 2 (v0.2.0-dev): development authorized on 2026-12-31. Acceptance pending.
+- Phases 3–25: locked. Do not implement or enable them until the owner explicitly approves the preceding phase and authorizes the next one.
 - Update this status and the approval register only with documented owner authorization. Never fabricate approvals, merge a phase automatically, or bypass validation.
 
 ## Development environment
-Use WSL 2 with Ubuntu as the primary development environment. Keep the checkout in the Linux filesystem (e.g. ~/projects/aqil-sentinel). Use Git, Python virtual environments, Docker Compose and PostgreSQL. Phase 1 uses FastAPI, SQLAlchemy, Alembic and dependency-free HTML/CSS/JS; React/Next.js remains a proposed target and the current deviation requires owner review. Do not silently change architecture or dependencies. Use the README for setup.
+Use WSL 2 with Ubuntu as the primary development environment. Keep the checkout in the Linux filesystem (e.g. ~/projects/aqil-sentinel). Use Git, Python virtual environments, Docker Compose and PostgreSQL. Phase 1 uses FastAPI, SQLAlchemy, Alembic and dependency-free HTML/CSS/JS. Phase 2 uses the owner-selected React and Next.js static export served by FastAPI. See docs/phase-2.md for validation. Do not silently change architecture or dependencies. Use the README for setup.
 
 ## Git and delivery
 - Work in the current authorized phase branch; use focused commits and pull requests into develop. main is reserved for approved releases.

@@ -1,24 +1,17 @@
-# AQIL Sentinel — Phase 1 / v0.1.0
+# AQIL Sentinel · Phase 2 identity and access
 
-**Development only.** Phase 0 approved by the product owner on 2026-12-30. Phase 1 approved on 2026-12-31. Phase 2 and all subsequent phases remain locked. Approved baseline: Master Design v2.5 and prototype v2.5.
+Local development only. Phase 1 accepted, Phase 2 development authorized, Phase 3 and later locked. No scan, build, release, deployment or inventory operations. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
 
-## Quick start (Docker Compose)
-1. Install Docker Engine/Desktop with Compose v2 or later. In a shared checkout, first run `export COMPOSE_PROJECT_NAME=aqil-phase1-review` in each shell to isolate Phase 1 from other database volumes. Never point this branch at a later schema.
-2. Copy `.env.example` to `.env`. Generate a random hex password with `python -c "import secrets; print(secrets.token_hex(32))"` and put it after `POSTGRES_PASSWORD=`. Do not commit `.env`.
-3. Run `docker compose up --build`. The app initializes its foundation schema and starts the API. PostgreSQL data persists in a named volume.
-4. Open http://localhost:8000. API readiness is shown separately from API health. The API contract is at http://localhost:8000/openapi.json.
-5. Stop with `docker compose down` (preserves data). Do not use `-v` unless deliberately deleting development data.
+## Start in WSL 2
 
-## Run without Docker
-From this directory with Python 3.12 or compatible: `python -m venv .venv`, activate it (`source .venv/bin/activate` on Linux/macOS or `.venv\Scripts\activate` on Windows), `python -m pip install -r requirements.txt`, then `python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`. Without a database the API is online but readiness correctly reports not configured. For an existing development PostgreSQL server set DATABASE_URL to `postgresql+psycopg://USER:PASSWORD@HOST:PORT/DB`, run `alembic upgrade head`, and restart the service. Use URL-encoded credentials if needed.
+1. Use a fresh project name (for example, export `COMPOSE_PROJECT_NAME=aqil-phase2-local` in each shell). Check port 8000 is free before startup. Never reuse a later-phase database. Use Python 3.12 and Docker Compose v2. Run `python -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -r requirements-test.txt`.
+2. For a new installation copy .env.example to .env and run `chmod 600 .env`. Generate separate values for POSTGRES_PASSWORD and IDENTITY_KEY by running `python -c "import secrets; print(secrets.token_hex(32))"` twice in a private terminal. Keep AUTH_MODE=local. Preserve existing keys and back them up separately. Key loss prevents MFA decryption and audit verification.
+3. Run `docker compose config --quiet` and `docker compose up -d --build`. Check http://localhost:8000/api/v1/ready and `docker compose exec -T app alembic current`. Expected revision is 0003_identity.
+4. Follow [enrollment, API usage, federation configuration and validation](docs/phase-2.md). No default password. Open http://localhost:8000 and choose **Activate a new account** for first use. After activation, wait for a fresh MFA code before signing in.
+5. Use `docker compose down` to stop and retain data. Never share .env, the enrollment file or database dumps.
 
-## Tests
-Install `requirements-test.txt`; run `python -m pytest -q`, `node --check frontend/app.js` (optional Node installation), and `python -m playwright install chromium` then `python tests/browser_smoke.py`. Alternatively set CHROMIUM_PATH to a local Chromium executable. See docs/test-results.txt for observed results. Set DASHBOARD_SCREENSHOT to a new output path for an optional screenshot. Automated rollback runs only on temporary SQLite. Compose validation used an isolated PostgreSQL volume.
+[Approval register](docs/approval.md) · [Phase 1 validation](docs/test-results.txt) · [API schema](docs/openapi.json)
 
-## Architecture and scope
-Browser frontend -> same-origin FastAPI API -> SQLAlchemy/Alembic -> PostgreSQL. The foundation schema contains only app_metadata and Alembic version tracking. Local user data, image inventory schema, MCP, scanners and all cloud operations are deliberately absent until their approved phases. FastAPI exposes health, readiness, version, status and OpenAPI JSON. Request IDs and structured key/value request logs are implemented; protected persistent audit trail is later work. The service is unauthenticated and must remain loopback-only in development. No real data or secrets should be entered.
+## Local frontend development and tests
 
-The frontend is dependency-free HTML/CSS/JS for this testable foundation, a provisional deviation from the proposed React/Next.js stack. React migration or approval to retain this stack is required before expanding UI implementation. Full physical data model is deferred to Phase 3 per the revised roadmap.
-
-## Rollback
-Stop the app, retain the database volume, and return to the approved v2.5 design/demo baseline. For a disposable development database only, `alembic downgrade base` removes the foundation table. Back up before any destructive rollback. No production release exists yet.
+Compose builds the frontend with Node 24 and serves only frontend/out. For host-side development and tests use Node 24 or compatible and run `cd frontend && npm ci && npm run build && cd ..` before starting FastAPI or running pytest. Rebuild after changing frontend sources. The generated export is ignored by Git. Use the same localhost origin throughout sign-in. No Next.js runtime or cross-origin API proxy is required.

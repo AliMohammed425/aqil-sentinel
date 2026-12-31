@@ -73,3 +73,28 @@ files in the image. No dependency CVE scan. Local unauthenticated use only.
 PASS python -m pytest -q (10 passed, one Starlette/AnyIO warning),
 node --check frontend/app.js and python tests/browser_smoke.py.
 API gate and Chromium roadmap reflect approval of Phases 0 and 1 only.
+
+2026-12-31 | Phase 2 v0.2.0-dev | isolated WSL 2 Linux worktree
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS frontend npm ci --no-audit --no-fund and npm run build (static export)
+PASS python -m pytest -q | 27 passed after bootstrap hardening, one
+     Starlette/AnyIO deprecation warning. Includes temporary SQLite rollback.
+PASS python tests/postgres_identity.py | 8 repeated identity tests on
+     disposable PostgreSQL 17, one warning. Synthetic signed SSO gateway,
+     group mapping, SCIM deactivation, MFA, sessions and authorization.
+PASS python tests/browser_smoke.py | Chromium service overview, phase
+     gates and simulated misleading readiness error.
+PASS PYTHONPATH=. python tests/browser_identity.py | synthetic Admin created
+     an Auditor, verified audit listing, activation, MFA, recovery, logout,
+     HttpOnly isolation and denial of user management. Narrow layout checked.
+PASS app.openapi() matched docs/openapi.json.
+PASS docker compose config --quiet and up -d --build with isolated project
+     aqil2-srxtq5, temporary credentials and app port 127.0.0.1:18762.
+     Initial curl reset during startup. Retry after startup returned ready.
+     Health ok, operational actions disabled. docker compose exec -T app
+     alembic current and psql verified 0003_identity on PostgreSQL 17.12.
+     Rebuilt after bootstrap change. Tested first-run provisioning on the
+     empty review database, three synthetic pending accounts and repeat
+     refusal. docker compose stop retained the review volume.
+OPEN Live provider integration, production key management, external audit
+     retention and owner acceptance. No production accounts or deployment.

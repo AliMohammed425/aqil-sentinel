@@ -1,0 +1,146 @@
+"""Real Chromium cookies against a temporary synthetic identity database."""
+
+import os
+import secrets
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.request import urlopen
+
+import pyotp
+from alembic import command
+from alembic.config import Config
+from playwright.sync_api import sync_playwright
+from test_identity import account, engine
+
+
+def run():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    root = f"http://localhost:{port}"
+    with tempfile.TemporaryDirectory() as temp:
+        url = "sqlite:///" + temp + "/browser.db"
+        os.environ.update(
+            DATABASE_URL=url, IDENTITY_KEY=secrets.token_hex(32), AUTH_MODE="local"
+        )
+        command.upgrade(Config("alembic.ini"), "head")
+        server = subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "backend.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                str(port),
+                "--no-access-log",
+            ]
+        )
+        try:
+            for _ in range(60):
+                try:
+                    with urlopen(root, timeout=1):
+                        break
+                except OSError:
+                    time.sleep(0.1)
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch()
+                page = browser.new_page()
+                page.set_default_timeout(7000)
+                errors = []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.on(
+                    "console",
+                    lambda msg: (
+                        print(msg.text[:150])
+                        if msg.type == "error"
+                        and not msg.text.startswith("Failed to load resource")
+                        else None
+                    ),
+                )
+                with page.expect_response("**/api/v1/identity/me"):
+                    page.goto(root)
+                if time.time() % 30 > 27:
+                    time.sleep(31 - time.time() % 30)
+                credentials, _ = account(engine(url))
+
+                def click(name):
+                    page.get_by_role("button", name=name, exact=True).click()
+
+                def field(label, value):
+                    page.get_by_label(label, exact=True).fill(value)
+
+                def api(path, body=None):
+                    return page.evaluate(
+                        """async ([path,body]) => {
+                        const res=await fetch('/api/v1/identity/'+path,{
+                            method:body?'POST':'GET',
+                            headers:{'Content-Type':'application/json','X-AQIL':'1'},
+                            body:body?JSON.stringify(body):undefined});
+                        return res.status;
+                    }""",
+                        [path, body],
+                    )
+
+                assert api("me") == 401
+                field("Username", credentials["username"])
+                field("Password", credentials["password"])
+                field("Authenticator code", credentials["code"])
+                click("Sign in")
+                click("Local Users")
+                click("Create user")
+                field("Username", "sample-viewer")
+                field("Email", "viewer@example.invalid")
+                click("Save user")
+                token = page.locator("code").inner_text()
+                click("Dismiss")
+                page.get_by_text("sample-viewer", exact=True).wait_for()
+                click("Audit log")
+                page.get_by_text("create", exact=True).first.wait_for()
+                assert "__Host-aqil" not in page.evaluate("document.cookie")
+                assert api("me") == 200 and api("users") == 200
+                click("Sign out")
+                click("Activate a new account")
+                assert api("me") == 401
+                field("Username", "sample-viewer")
+                field("One-time password", token)
+                click("Continue")
+                secret = page.locator("code").inner_text()
+                password = secrets.token_urlsafe(24)
+                field("New password · 15 characters minimum", password)
+                field("Confirm password", password)
+                if time.time() % 30 > 28:
+                    time.sleep(31 - time.time() % 30)
+                field("Authenticator code", pyotp.TOTP(secret).now())
+                click("Activate account")
+                page.get_by_text("Save recovery token", exact=True).wait_for()
+                recovery = page.locator("code").inner_text()
+                click("I saved my token")
+                click("Use recovery token")
+                field("Username", "sample-viewer")
+                field("Password", password)
+                field("Recovery token", recovery)
+                click("Sign in")
+                click("Identity & Access")
+                assert page.get_by_role("button", name="Local Users").count() == 0
+                assert api("users") == 403
+                click("Sign out")
+                page.get_by_text("Activate a new account").wait_for()
+                page.set_viewport_size({"width": 360, "height": 780})
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                assert not errors, errors
+                browser.close()
+                print(
+                    "PASS: Chromium login, HttpOnly cookie, user list, logout and denial"
+                )
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+
+
+if __name__ == "__main__":
+    run()
