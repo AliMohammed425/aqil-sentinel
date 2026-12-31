@@ -58,7 +58,44 @@ export async function readReport(file) {
     "Document types, processing instructions and entities are unsupported.",
   );
   const doc = new DOMParser().parseFromString(xml, "application/xml");
-  const root = doc.documentElement;
+  let root = doc.documentElement;
+  const arf = "http://scap.nist.gov/schema/asset-reporting-format/1.1";
+  let container = null;
+  if (
+    root.namespaceURI === arf &&
+    root.localName === "asset-report-collection"
+  ) {
+    const matches = Array.from(
+      root.getElementsByTagNameNS(NS, "TestResult"),
+    ).filter((test) => {
+      const parent = test.parentElement;
+      const content =
+        parent?.namespaceURI === NS && parent.localName === "Benchmark"
+          ? parent.parentElement
+          : parent;
+      const report = content?.parentElement;
+      const reports = report?.parentElement;
+      return (
+        content?.namespaceURI === arf &&
+        content.localName === "content" &&
+        report?.namespaceURI === arf &&
+        report.localName === "report" &&
+        reports?.namespaceURI === arf &&
+        reports.localName === "reports" &&
+        reports.parentElement === root
+      );
+    });
+    check(
+      matches.length === 1,
+      "Expected one XCCDF result in ARF report content.",
+    );
+    const test = matches[0];
+    root = test.parentElement.namespaceURI === NS ? test.parentElement : test;
+    container = {
+      format: "ARF 1.1",
+      reportId: field(root.parentElement.parentElement.getAttribute("id")),
+    };
+  }
   check(
     !doc.doctype &&
       !doc.querySelector("parsererror") &&
@@ -108,6 +145,8 @@ export async function readReport(file) {
     if (counts.get(row.id) > 1) row.status = "multiple instances";
   return {
     sha256: await sha256(bytes),
+    container,
+    resultId: field(test.getAttribute("id")),
     benchmark,
     version: version || declared,
     profile,

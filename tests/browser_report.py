@@ -45,6 +45,19 @@ def review(page):
         + rule("example-three", "fail")
     )
     baseline = xml(rows)
+    arf="http://scap.nist.gov/schema/asset-reporting-format/1.1"
+    def bundle(content):
+        return f'<asset-report-collection xmlns="{arf}"><reports><report id="test-report"><content>{content}</content></report></reports></asset-report-collection>'
+    choose("Baseline",bundle(baseline+baseline))
+    expect(panel.get_by_text("Expected one XCCDF",exact=False)).to_be_visible()
+    choose("Baseline",bundle(baseline))
+    expect(panel.get_by_text("ARF 1.1 · test-report")).to_be_visible()
+    with page.expect_download() as summary:
+        panel.get_by_text("Download assessment summary").click()
+    contents=summary.value.path().read_text()
+    assert hashlib.sha256(bundle(baseline).encode()).hexdigest() in contents
+    assert "notchecked" in contents
+    print("PASS ARF single-result handling and text export")
     choose("Baseline", baseline)
     expect(panel.get_by_text("3 recorded · 2 require review")).to_be_visible()
     expect(panel.locator("tbody tr")).to_have_count(3)

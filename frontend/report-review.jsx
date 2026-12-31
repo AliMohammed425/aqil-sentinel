@@ -38,6 +38,12 @@ function Metadata({ label, report }) {
   return (
     <div>
       <h3>{label}</h3>
+      {report.container && (
+        <p>
+          {report.container.format} ·{" "}
+          {report.container.reportId || "No report ID"}
+        </p>
+      )}
       <p>
         {report.benchmark || "No benchmark ID"} ·{" "}
         {report.version || "Version missing"} ·{" "}
@@ -59,6 +65,62 @@ function Metadata({ label, report }) {
       </p>
     </div>
   );
+}
+function exportSummary(first, last, checks) {
+  const lines = [
+    "AQIL Sentinel · Local assessment review",
+    "Unsigned · Verify original evidence independently",
+  ];
+  for (const [label, report, review] of [
+    ["Baseline", first, checks?.baseline],
+    ["Follow-up", last, checks?.followUp],
+  ]) {
+    if (!report) continue;
+    lines.push("", label, "SHA-256 " + report.sha256);
+    for (const key of [
+      "resultId",
+      "benchmark",
+      "version",
+      "profile",
+      "system",
+      "target",
+      "finished",
+    ])
+      lines.push(key + " · " + JSON.stringify(report[key] || null));
+    lines.push("Recorded rules");
+    for (const row of report.rows)
+      lines.push(
+        JSON.stringify(row.id) +
+          " · " +
+          row.status +
+          " · reported " +
+          JSON.stringify(row.raw),
+      );
+    if (review) {
+      lines.push(
+        "Checklist SHA-256 " + checks.checklistSha256,
+        "Expected rules requiring review",
+      );
+      for (const row of review.rules.filter((r) => r.review))
+        lines.push(
+          JSON.stringify(row.id) +
+            " · " +
+            row.kind +
+            " · " +
+            row.status +
+            " · " +
+            (row.evidence || "no manual check"),
+        );
+    }
+  }
+  const url = URL.createObjectURL(
+    new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "assessment-summary.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function save(data, filename = "xccdf-local-review.json") {
   const url = URL.createObjectURL(
@@ -102,9 +164,9 @@ export default function ReportReview() {
     <details className="card exercise local-review">
       <summary>Review local XCCDF reports</summary>
       <p>
-        Use authorized, sanitized UTF-8 XML files up to 8 MiB. Files stay in
-        this browser. This unsigned preview cannot approve an exercise or
-        establish compliance.
+        Use authorized, sanitized XCCDF or ARF 1.1 UTF-8 XML files up to 8 MiB.
+        Files stay in this browser. This unsigned preview cannot approve an
+        exercise or establish compliance.
       </p>
       <div key={generation} className="grid">
         <FilePicker
@@ -184,6 +246,12 @@ export default function ReportReview() {
               }
             >
               Download local review
+            </button>
+            <button
+              disabled={checking}
+              onClick={() => exportSummary(first, last, checks)}
+            >
+              Download assessment summary
             </button>
           </div>
           <p>
