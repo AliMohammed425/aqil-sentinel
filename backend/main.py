@@ -13,8 +13,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import federation, gateway, identity
+from backend.adapters import api as adapters
 
-VERSION = "0.4.0-dev"
+VERSION = "0.5.0-dev"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aqil")
 app = FastAPI(
@@ -22,7 +23,7 @@ app = FastAPI(
     redoc_url=None,
     title="AQIL Sentinel",
     version=VERSION,
-    description="Phase 4 MCP gateway; no operational security actions.",
+    description="Phase 5 provider adapter framework; no operational security actions.",
 )
 URL = os.getenv("DATABASE_URL", "")
 
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 app.include_router(identity.router)
 app.include_router(gateway.router)
+app.include_router(adapters.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -68,7 +70,7 @@ def health():
 
 @app.get("/api/v1/version")
 def version():
-    return {"version": VERSION, "phase": 4, "baseline": "2.5", "mode": "development"}
+    return {"version": VERSION, "phase": 5, "baseline": "2.5", "mode": "development"}
 
 
 @app.get("/api/v1/status")
@@ -107,7 +109,7 @@ def ready():
                 conn.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                != "0005_gateway"
+                != "0006_adapter_checks"
             ):
                 return JSONResponse(status_code=503, content={"status": "not_ready", "database": "schema_mismatch"})
             if conn.dialect.name != "postgresql":
@@ -135,6 +137,13 @@ def ready():
             conn.execute(text("SELECT digest FROM mcp_grants WHERE 1=0"))
             if not conn.scalar(text("SELECT has_function_privilege('public.mcp_read(text)', 'EXECUTE')")):
                 raise RuntimeError("Gateway read function unavailable")
+            conn.execute(text("SELECT job_id FROM adapter_checks WHERE 1=0"))
+            if not conn.scalar(text("""
+                SELECT row_security_active('public.adapter_checks')
+                AND has_table_privilege('public.adapter_checks', 'INSERT')
+                AND NOT has_table_privilege('public.adapter_checks', 'UPDATE,DELETE,TRUNCATE')
+            """)):
+                raise RuntimeError("Adapter check isolation unavailable")
             identity.key("check")
             if identity.mode() != "local":
                 federation.config()

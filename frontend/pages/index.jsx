@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   LockKeyhole,
   Plug,
+  Boxes,
   LayoutDashboard,
   UsersRound,
   ShieldCheck,
@@ -12,6 +13,7 @@ import {
   RefreshCw,
   Menu,
 } from "lucide-react";
+import Adapters from "../adapters";
 import Gateway from "../gateway";
 import Auth, { Brand } from "../auth";
 import Users from "../users";
@@ -21,6 +23,7 @@ import { api } from "../api";
 const icons = {
   Overview: LayoutDashboard,
   "MCP Gateway": Plug,
+  "Infrastructure Integrations": Boxes,
   "Development Roadmap": Map,
   "Identity & Access": ShieldCheck,
   "Local Users": UsersRound,
@@ -96,7 +99,7 @@ function Overview() {
         <a href="/openapi.json">OpenAPI contract</a>
       </div>
       <div className="notice">
-        Phase 4 is approved. Infrastructure and
+        Provider adapter checks use synthetic data only. Infrastructure and
         security operations are locked.
       </div>
     </>
@@ -161,6 +164,7 @@ export default function Home() {
     }
   }
   const admin = me?.role === "Admin";
+  const adaptersAllowed = admin && me.kind !== "emergency";
   return (
     <>
       <Head>
@@ -194,6 +198,7 @@ export default function Home() {
                       ? [["Audit log", 2]]
                       : []),
                   ].map(([title, n]) => {
+                    if (n === 5 && !adaptersAllowed) return null;
                     if (title === "Local Users" && !admin) return null;
                     if (title === "MCP Gateway" && !me) return null;
                     const Icon = icons[title] || LockKeyhole;
@@ -214,7 +219,7 @@ export default function Home() {
           </aside>
           <main>
             <header>
-              <small>Development workspace / Phase 4</small>
+              <small>Development workspace / Phase 5</small>
               <div className="bar">
                 {me && (
                   <span>
@@ -272,6 +277,8 @@ export default function Home() {
                 )
               ) : name === "MCP Gateway" && me ? (
                 <Gateway me={me} onExpired={clear} />
+              ) : phase === 5 && adaptersAllowed ? (
+                <Adapters onExpired={clear} />
               ) : phase === 2 && admin ? (
                 <Users
                   key={name}

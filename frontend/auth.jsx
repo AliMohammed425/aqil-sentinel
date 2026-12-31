@@ -340,7 +340,7 @@ export default function Auth({ mode, enter, overview }) {
       </main>
       <footer>
         <span>Local development</span>
-        <span>Phase 4 · v0.4.0-dev</span>
+        <span>Phase 5 · v0.5.0-dev</span>
       </footer>
     </div>
   );

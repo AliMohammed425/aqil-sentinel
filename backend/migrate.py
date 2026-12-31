@@ -45,6 +45,7 @@ def provision(url, password):
             ):
                 pass
         conn.execute("GRANT USAGE ON SCHEMA public TO aqil_web_local")
+        conn.execute("GRANT SELECT,INSERT ON adapter_checks TO aqil_web_local")
         conn.execute("GRANT SELECT ON alembic_version,app_metadata TO aqil_web_local")
         conn.execute("GRANT SELECT,INSERT,UPDATE ON local_accounts TO aqil_web_local")
         conn.execute(

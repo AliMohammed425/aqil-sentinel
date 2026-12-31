@@ -177,3 +177,30 @@ OPEN No external MCP endpoint, vault agent or live SSO provider tested.
 
 2026-12-31 | Owner accepted Phase 4 at 0136cbb.
 PASS npm --prefix frontend run build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 5 authorized and Phase 6 locked.
+
+2026-12-31 | Phase 5 provider adapter framework v0.5.0-dev | WSL 2
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI comparison, frontend npm ci --no-audit --no-fund and npm run build.
+PASS python -m pytest -q tests/test_adapters.py | 21 passed.
+PASS python -m pytest -q | 69 passed including the adapter suite.
+PASS python tests/postgres_identity.py | 50 cases repeated on PostgreSQL 17.
+     Pytest reported one Starlette/AnyIO deprecation warning per run.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | controlled synthetic
+     interruption persisted as failed with no count, retry returned the same
+     record, artifact count stayed at two. Verified role isolation, readiness
+     rejection on excess grants and disabled row security, immutable history,
+     downgrade refusal, scoped MCP access, revocation and pg_dump/pg_restore
+     to a second database including the failed synthetic job.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary QR decoder libraries on PYTHONPATH.
+     Admin ran complete, empty and interrupted checks. Auditor did not see
+     the adapter menu. QR activation, MCP and session regression checks passed.
+PASS docker compose config --quiet and up -d --build | fresh private settings
+     on loopback port 18765. Initial curl reset during startup, retry ready.
+     PostgreSQL 17.12, Alembic 0006_adapter_checks at head. Empty check and
+     artifact tables. Web role allowed INSERT on checks, denied UPDATE,
+     DELETE and TRUNCATE and direct artifact SELECT. Chromium verified Ready,
+     anonymous adapter denial and all 26 roadmap labels. Phase 6 locked.
+     docker compose stop retained the isolated volume.
+Scope is synthetic only. No live provider credentials, remote inventory,
+existing user database migration or production deployment.

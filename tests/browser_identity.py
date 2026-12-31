@@ -91,6 +91,17 @@ def run():
                 field("Password", credentials["password"])
                 field("Authenticator code", credentials["code"])
                 click("Sign in")
+                click("Infrastructure Integrations")
+                click("Run mock check")
+                page.get_by_text("Discovery succeeded · 2 synthetic items").wait_for()
+                page.get_by_label("Discovery scenario").select_option("empty")
+                click("Run mock check")
+                page.get_by_text("Discovery succeeded · 0 synthetic items").wait_for()
+                page.get_by_label("Discovery scenario").select_option("interrupted")
+                click("Run mock check")
+                page.get_by_text(
+                    "Discovery failed · Partial results discarded."
+                ).wait_for()
                 click("MCP Gateway")
                 field("Server name", "local-test")
                 click("Register disabled")
@@ -159,6 +170,12 @@ def run():
                 click("Sign in")
                 click("Identity & Access")
                 assert page.get_by_role("button", name="Local Users").count() == 0
+                assert (
+                    page.get_by_role(
+                        "button", name="Infrastructure Integrations"
+                    ).count()
+                    == 0
+                )
                 assert api("users") == 403
                 click("Sign out")
                 page.get_by_text("Activate a new account").wait_for()

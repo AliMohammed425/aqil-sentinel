@@ -10,6 +10,38 @@
 | 5 | v0.5.0-dev | Development authorized 2026-12-31. Acceptance pending |
 | 6–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
+## Phase 5 review
+
+See [contract scope, security review and rollback](phase-5.md) and [test results](test-results.txt). No live providers are connected. Phase 6 requires explicit acceptance of Phase 5.
+
+## Sequential roadmap
+
+The owner requested Phases 5 through 25 on 2026-12-31. The review criteria below summarize Master Design v2.5 section 17. Each row requires a separate owner decision. The request does not approve releases, cloud access or deployment.
+
+| Phase | Review criterion |
+|---|---|
+| 5 · Provider framework | Mock adapter contract tests pass |
+| 6 · Public cloud adapters | Verify read-only inventory for each provider |
+| 7 · Private and on-premises adapters | Verify discovery for each supported adapter |
+| 8 · Image inventory | Verify durable history and scope isolation |
+| 9 · Multi-scanner engine | Retain raw reports and show coverage errors |
+| 10 · CIS assessments | Verify version-specific checks and manual evidence |
+| 11 · CVE intelligence | Distinguish known, unknown and conflicting findings |
+| 12 · AI model gateway | Test model evaluation and prevent cloud fallback in local-only mode |
+| 13 · AI security agent | Reject unsupported citations and arbitrary actions |
+| 14 · Human approvals | Block rejected, expired and modified plans |
+| 15 · Container images | Preserve originals and sign candidate provenance |
+| 16 · VM images | Verify candidate builds per supported provider |
+| 17 · Database and software hardening | Verify vendor patches and version-specific tests |
+| 18 · Rescanning | Show failed checks block release |
+| 19 · Release and deployment | Verify artifact-specific approvals, runtime audit and rollback |
+| 20 · Compliance | Review applicability and evidence requirements |
+| 21 · Evidence and reporting | Trace original evidence and enforce read-only Auditor access |
+| 22 · Monitoring | Link new CVEs to affected images and instances |
+| 23 · AI governance | Test exception expiry and model oversight |
+| 24 · Integration and security | Verify mandatory tests and obtain owner risk decisions |
+| 25 · Pilot and production | Obtain independent production acceptance |
+
 ## Phase 4 acceptance
 
 The [MCP gateway](phase-4.md) offers a disabled-by-default registry, diagnostic discovery and four scoped read tools. Privileged calls remain blocked. See [validation evidence](test-results.txt) for the tested protocol subset. No external server, credential transfer or production rollout is authorized.

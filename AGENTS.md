@@ -8,7 +8,7 @@ These instructions apply repository-wide. Follow the product owner's explicit ph
 - Phase 2 (v0.2.0-dev): accepted by the product owner on 2026-12-31.
 - Phase 3 (v0.3.0-dev): accepted by the product owner on 2026-12-31. PostgreSQL storage only. See docs/phase-3.md for validation.
 - Phase 4 (v0.4.0-dev): accepted by the owner on 2026-12-31. Only scoped read tools and status diagnostics are allowed. See docs/phase-4.md.
-- Phase 5: development authorized on 2026-12-31. Acceptance pending.
+- Phase 5 (v0.5.0-dev): development authorized on 2026-12-31. Acceptance pending. Use synthetic discovery only. See docs/phase-5.md.
 - Phases 6–25: the owner requested sequential development through Phase 25 on 2026-12-31. Each phase remains locked until explicit acceptance of its predecessor. Never infer acceptance or deployment permission.
 - Update this status and the approval register only with documented owner authorization. Never fabricate approvals, merge a phase automatically, or bypass validation.
 

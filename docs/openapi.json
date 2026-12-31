@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AQIL Sentinel",
-    "description": "Phase 4 MCP gateway; no operational security actions.",
-    "version": "0.4.0-dev"
+    "description": "Phase 5 provider adapter framework; no operational security actions.",
+    "version": "0.5.0-dev"
   },
   "paths": {
     "/api/v1/identity/login": {
@@ -670,6 +670,105 @@
         }
       }
     },
+    "/api/v1/adapters": {
+      "get": {
+        "tags": [
+          "Synthetic adapter checks"
+        ],
+        "summary": "Overview",
+        "operationId": "overview_api_v1_adapters_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adapters/checks/{job_id}": {
+      "get": {
+        "tags": [
+          "Synthetic adapter checks"
+        ],
+        "summary": "Get Check",
+        "operationId": "get_check_api_v1_adapters_checks__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/adapters/checks": {
+      "post": {
+        "tags": [
+          "Synthetic adapter checks"
+        ],
+        "summary": "Run Check",
+        "operationId": "run_check_api_v1_adapters_checks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -766,6 +865,31 @@
           "action"
         ],
         "title": "Change"
+      },
+      "CheckRequest": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "empty",
+              "interrupted"
+            ],
+            "title": "Scenario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "scenario"
+        ],
+        "title": "CheckRequest"
       },
       "CompleteEnrollment": {
         "properties": {

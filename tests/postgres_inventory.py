@@ -162,6 +162,9 @@ def check(db, source):
         with pytest.raises(errors.InsufficientPrivilege), db.transaction():
             db.execute("""insert into artifacts(tenant_id,account_id,version_id,kind,location,native_id,discovered_at)
                           values('local',gen_random_uuid(),gen_random_uuid(),'vm','test','test',now())""")
+        with pytest.raises(errors.InsufficientPrivilege), db.transaction():
+            db.execute("SELECT * FROM adapter_checks")
+        db.execute("RESET ROLE")
 
 
 def exercise(cid, uri, password):
@@ -205,6 +208,13 @@ def exercise(cid, uri, password):
     api = TestClient(main.app)
     assert api.get("/api/v1/ready").status_code == 200
     with psycopg.connect(uri, autocommit=True) as owner:
+        owner.execute("GRANT UPDATE ON adapter_checks TO aqil_web_local")
+        assert api.get("/api/v1/ready").status_code == 503
+        owner.execute("REVOKE UPDATE ON adapter_checks FROM aqil_web_local")
+        owner.execute("ALTER TABLE adapter_checks DISABLE ROW LEVEL SECURITY")
+        assert api.get("/api/v1/ready").status_code == 503
+        owner.execute("ALTER TABLE adapter_checks ENABLE ROW LEVEL SECURITY")
+        assert api.get("/api/v1/ready").status_code == 200
         owner.execute("GRANT SELECT ON artifacts TO aqil_web_local")
         assert api.get("/api/v1/ready").status_code == 503
         owner.execute("REVOKE SELECT ON artifacts FROM aqil_web_local")
@@ -258,6 +268,24 @@ def exercise(cid, uri, password):
     with pytest.raises(RuntimeError, match="Revoke MCP sessions"):
         command.downgrade(cfg, "0004_inventory")
     os.environ["DATABASE_URL"] = web_url
+    checks = "https://localhost/api/v1/adapters/checks"
+    params = {"job_id": str(uuid4()), "scenario": "interrupted"}
+    response = user.post(checks, json=params)
+    assert response.status_code == 200
+    assert (
+        response.json()["status"] == "failed" and response.json()["item_count"] is None
+    )
+    assert user.post(checks, json=params).json() == response.json()
+    with psycopg.connect(uri) as db:
+        assert db.execute("SELECT count(*) FROM adapter_checks").fetchone() == (1,)
+        assert db.execute("SELECT count(*) FROM artifacts").fetchone() == (2,)
+        with pytest.raises(errors.CheckViolation), db.transaction():
+            db.execute("DELETE FROM adapter_checks")
+    print("PASS restricted role, immutable mock failure and inventory separation")
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(RuntimeError, match="Refusing to discard adapter check history"):
+        command.downgrade(cfg, "0005_gateway")
+    os.environ["DATABASE_URL"] = web_url
     assert user.post("logout").status_code == 200
     assert (
         user.post(
@@ -294,6 +322,7 @@ def exercise(cid, uri, password):
     )
     with psycopg.connect(uri.replace("/inventory", "/restored")) as db:
         check(db, source)
+        assert db.execute("SELECT status FROM adapter_checks").fetchone() == ("failed",)
     print("PASS restored assessment history, lineage, audit and tenant isolation")
 
 

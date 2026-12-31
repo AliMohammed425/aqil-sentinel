@@ -291,7 +291,7 @@ def dispatch(db, row, hashed, method, params):
             raise HTTPException(400)
         return {
             "protocolVersion": transport.VERSION,
-            "serverInfo": {"name": "aqil-sentinel", "version": "0.4.0-dev"},
+            "serverInfo": {"name": "aqil-sentinel", "version": "0.5.0-dev"},
             "capabilities": {"tools": {}},
         }
     if method in ("notifications/initialized", "ping", "tools/list") and params:
