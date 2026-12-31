@@ -203,6 +203,9 @@ def browse(user):
         page.get_by_role("button", name="vm2").click(timeout=6000)
         expect(page.get_by_role("heading", name="vm2 ·")).to_be_visible()
         page.get_by_role("button", name="AI Analyst", exact=True).click(timeout=6000)
+        expect(page.get_by_role("heading", name="AI Skills Library")).to_be_visible()
+        page.get_by_text("Browse 17 versioned methods").click()
+        expect(page.get_by_text("image-rebuilding · 1.0.0 · pending")).to_be_visible()
         page.get_by_role("button", name="Review assigned evidence").click(timeout=6000)
         expect(
             page.get_by_text("Human review required · review vendor guidance")
@@ -457,10 +460,44 @@ def exercise(cid, uri, password):
     assert user.post(analysis, json={"artifact": child}).status_code == 404
     with psycopg.connect(uri) as db:
         initial = db.execute("SELECT count(*) FROM mcp_grants").fetchone()
-    answer = user.post(analysis, json={"artifact": str(source)})
+    from backend.skills import reference
+
+    catalog = user.get("https://localhost/api/v1/review/skills").json()["skills"]
+    active = reference(catalog[0])
+    for denied in (
+        reference(catalog[1]),
+        active | {"id": "unknown"},
+        active | {"version": "9.0.0"},
+        active | {"sha256": "0" * 64},
+    ):
+        assert (
+            user.post(
+                analysis, json={"artifact": str(source), "skill": denied}
+            ).status_code
+            == 403
+        )
+    answer = user.post(analysis, json={"artifact": str(source), "skill": active})
     assert answer.status_code == 200, answer.status_code
     assert "redact-me" not in answer.text and "object_ref" not in answer.text
     assert answer.json()["facts"]["finding_count"] == 1
+    assert answer.json()["skill"] == active
+    assert answer.json()["tool_versions"] == catalog[0]["tools"]
+    from backend.assessment import fingerprint
+
+    assert answer.json()["source_digests"] == {
+        k: fingerprint(v) for k, v in answer.json()["evidence"].items()
+    }
+    with psycopg.connect(uri) as owner:
+        history = owner.execute(
+            "SELECT event::jsonb->>'action', event::jsonb->>'target' FROM identity_audit WHERE event::jsonb->>'actor'='person'"
+        ).fetchall()
+        assert ("skill.review", active["sha256"]) in history
+        assert history.count(("skill.denied", "403")) >= 4
+        assert all(
+            ("review.read." + tool, str(source)) in history
+            for tool in answer.json()["tools"]
+        )
+    print("PASS versioned skill selection, rejection audit and scoped tool records")
     review_adapter(user, uri, source)
     assert len(answer.json()["tools"]) == 4 and not answer.json()["operations_enabled"]
     with psycopg.connect(uri) as db:

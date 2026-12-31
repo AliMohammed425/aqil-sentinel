@@ -1351,6 +1351,25 @@
         }
       }
     },
+    "/api/v1/review/skills": {
+      "get": {
+        "tags": [
+          "Evidence review"
+        ],
+        "summary": "Library",
+        "operationId": "library_api_v1_review_skills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/review/advisories": {
       "post": {
         "tags": [
@@ -1569,6 +1588,16 @@
             "pattern": "^[a-z][a-z0-9_-]{2,47}$",
             "title": "Model",
             "default": "rules"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reference"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2021,6 +2050,36 @@
           "schemas"
         ],
         "title": "Provision"
+      },
+      "Reference": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[a-z][a-z0-9_-]{2,47}$",
+            "title": "Id"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "title": "Version"
+          },
+          "sha256": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "sha256"
+        ],
+        "title": "Reference"
       },
       "Registration": {
         "properties": {

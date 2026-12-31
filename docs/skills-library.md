@@ -1,0 +1,58 @@
+# AI Skills Library · Design extension v2.6
+
+## Scope and release notes
+
+This increment implements [draft design PR #4](https://github.com/AliMohammed425/aqil-sentinel/pull/4) at aad838e on the v0.10.0-dev code line. The [26-phase register](approval.md) remains authoritative. No approval decisions, database schema, application dependencies, public cloud adapters or production settings change.
+
+Phase 13 packages 16 subject methods and the existing assigned-evidence review. The catalog separates container and VM methodology. Each record has an owner role, version, risk, evidence list, methodology, tool references, schemas, test cases, review state and SHA-256 digest. The 16 new entries have no tool grants and await method-specific testing and approval. The only usable workflow is the previously available read-only assigned-evidence review. Its schema describes the analysis inputs and recommendation within the evidence response. The UI renders plain text and preserves the current theme.
+
+## Local setup and verification
+
+1. Follow the [README](../README.md) in an isolated Compose project. Use a fresh volume, private keys, a free loopback port and synthetic accounts. Leave external tools and models unset. The app requires PostgreSQL at revision 0010_factory for assigned analysis.
+2. Sign in as a non-emergency Admin or Analyst. Open **AI Analyst → AI Skills Library**. Expand a method to see the required evidence, review status, schemas and digest. Without assigned assets the library remains visible and no review can be submitted.
+3. For a repeatable assigned-asset exercise use a built frontend, Chromium and the [PostgreSQL integration test](../tests/postgres_inventory.py). From WSL run `AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py`. This creates disposable synthetic data and exercises the existing approval, validation and recovery paths.
+4. For the API, GET /api/v1/review/skills uses ai.analyze permission. POST /api/v1/review/analysis accepts artifact UUID, model and an optional skill object with exactly id, version and sha256. Send the tuple returned by the catalog. Omitting it preserves the original workflow. No client may supply tools, instructions, a destination or an approval. See [OpenAPI](openapi.json).
+5. Inspect the returned skill, tool_versions, source_digests, evidence, facts and proposal. A source digest binds each result including null for missing records. Proposal citations refer to canonical aggregate facts. Per-step citations bind the named projection. Missing inputs are review gaps. No recommendation establishes a passed control.
+
+## Security and change control
+
+The checked-in digest binds the generated catalog and tool response schemas. A mismatch blocks catalog use, including legacy calls. Changes to schema generation may also change the digest. Review the exact differences, bump changed method or contract versions, rerun validation and obtain owner approval before changing a pin or enabling a pending workflow. The pin assumes a trusted application build. It cannot defend against replacement of both code and digest. This increment has no external skill loader, command interpreter, signed distribution or self-service approval mechanism.
+
+Phase 4 retains its existing gateway. The four internal version 1 contracts are inventory.get, cat.list, cve.list and evidence.list. The suffix @1 identifies the application projection schema, distinct from the MCP transport protocol. Every grant is session-, artifact- and tool-scoped. The application validates result shape, field types, size, duplicate keys and artifact identity. The gateway supplies artifact scoping for list projections. Unexpected responses abort analysis. Model routing remains local with no cloud fallback. Only aggregate counts and flags cross the optional model boundary. The server checks the exact expected action and fact citation. Scope is checked again before returning. The existing audit trail records grant and read events, skill digest, selection denials after scope resolution and completion fingerprints. Earlier authentication or input failures do not generate a skill-specific record.
+
+Phase 14 accepts no skill-generated authority. No recommendation is promoted automatically to a rebuild request. Keep the original image and require baseline CIS-CAT/CVE and inventory, explicit bound rebuild authorization, independent candidate assessment and functional checks, separate release and deployment decisions, then post-deployment CIS-CAT/CVE and drift checks. The current lifecycle remains a rehearsal. Production validation and independent acceptance remain outstanding.
+
+## Standalone MCP lab review
+
+The separate operator-provided package stays outside the repository. No lab code, token, snapshot, dependency or client registration is used by the product.
+
+- All 23 SHA-256 entries matched the 24-file archive. The included manifest establishes consistency only. A limited private-key and common credential pattern check found no matches. A full secret scan remains open.
+- The lock has 26 direct pins without hashes. A pins-only offline install failed because the PyJWT crypto extra required cryptography. The isolated resolver needed cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12 in addition. The first virtual environment attempt also exposed a temporary filesystem execution restriction. The successful test used a disposable executable tmpfs for the virtual environment and python -m pip. No host installation of the lab SDK was required.
+- A local CycloneDX-format inventory covers 29 downloaded wheels. All 29 SHA-256 values matched non-yanked PyPI release files. Public release metadata flagged advisory records for [mcp 1.29.0](https://pypi.org/pypi/mcp/1.29.0/json) and [PyJWT 2.13.0](https://pypi.org/pypi/PyJWT/2.13.0/json). Counts may include aliases. Applicability and remediation are unresolved. Require a reviewed complete hash lock, base digest, dependency retest, image scan and full SBOM before considering future use.
+- The lab Compose mapping conflicts with product port 8000. The server also restricts Host to localhost or 127.0.0.1 on 8000. No lab port was published. Its HTTP server and SDK client communicated over container loopback only. STDIO relies on the process boundary. HTTP uses one bearer secret, rejects bad authentication and unapproved host or origin, and lacks per-user roles. No production identity integration was tested.
+- Only health_check, list_assets, list_cve_findings, list_cat_reports and list_evidence were reported. The snapshot is shared within the lab scope. Negative checks include unknown tools, invalid pagination and outside-scope assets. Audit records contained event, outcome, tool and time. Missing actor attribution, external retention and tamper protection prevent reliance on these logs as product audit evidence.
+
+### Reproduction boundary
+
+Inspect the supplied archive privately before extraction. Verify SHA256SUMS and the synthetic fixture. In a separate staging area download only reviewed binary wheels for Python 3.12. Use an immutable local Python 3.12-slim image ID and a disposable container with network none, no ports, user 10001, read-only root and input mounts, all capabilities dropped, no new privileges, 96 PID limit and 512 MiB memory. Mount only the lab at /lab and wheels at /wheels. Provide a 256 MiB writable temporary filesystem at /tmp for the virtual environment, with nosuid and nodev. Do not mount the Docker socket or product checkout. Set HOME=/tmp and PYTHONDONTWRITEBYTECODE=1. Run inside the container from /lab after dependency review.
+
+    python -m venv /tmp/v
+    . /tmp/v/bin/activate
+    python -m pip install --no-index --find-links=/wheels -r requirements.lock
+    python -m pip check
+    python -m unittest discover -s tests -v
+    python scripts/test_local_http.py
+
+The supplied Compose configuration was parsed only. No published-port Compose lab, live editor integration or real infrastructure was exercised. Do not enable this lab as a product adapter.
+
+## Rollback and acceptance
+
+Stop the isolated feature project and retain its data and keys. Restore the prior app and matching frontend from the source branch before these feature changes. No database downgrade is needed. Retain the reviewed source revision for historical digest checks.
+
+- [x] Check catalog integrity, role restrictions, altered selections, invalid results and unsupported citations.
+- [x] Verify synthetic tool permissions, scope revocation, grant cleanup and browser presentation.
+- [ ] Obtain independent review and test evidence for each additional method before activation.
+- [ ] Resolve lab dependency and identity findings before any further integration decision.
+- [ ] Keep production authorization and independent operational validation separate.
+
+See [observed results](test-results.txt).

@@ -22,7 +22,7 @@ Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic 
 | 10 | Version, profile and manual evidence checks plus [local XCCDF comparison and checklist coverage](phase-10.md) | Licensed mapping, native CIS-CAT and OpenSCAP reports and CAT exports |
 | 11 | Local snapshot, exact package matching, CVSS, KEV, EPSS, backport and mitigation review | Live feed provenance and vendor backport validation |
 | 12 | Operator profiles, local socket, evaluation checks and cloud denial | Real inference, vault integration and independent evaluation |
-| 13 | Scoped MCP read orchestration and constrained recommendations with evidence hashes | Approved model and operational evaluation |
+| 13 | [Versioned Skills Library](skills-library.md), assigned MCP evidence and constrained recommendations | Independent review of pending methods and model evaluation |
 | 14 | Independent Admin decision, recipe binding, expiry, revocation and replay protection | Production grant store, revocation and operational authorities |
 | 15 | Deterministic data-only OCI archive and parent digest | BuildKit isolation, SBOMs, Distroless compatibility and signed artifacts |
 | 16 | Downloadable VM plans for AWS, Azure, GCP and OCI | Provider-native builds and validation |

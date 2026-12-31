@@ -155,6 +155,7 @@ function Advisory({ expired }) {
   );
 }
 export default function Review({ phase, me, onExpired }) {
+  const [catalog, showCatalog] = useState([]);
   const [models, load] = useState(null),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -163,9 +164,15 @@ export default function Review({ phase, me, onExpired }) {
   useEffect(() => {
     let current = true;
     if (phase !== 11 && allowed)
-      api("models", null, onExpired)
+      Promise.all([
+        api("models", null, onExpired),
+        phase === 13 ? api("skills", null, onExpired) : null,
+      ])
         .then((v) => {
-          if (current) load(v);
+          if (current) {
+            load(v[0]);
+            showCatalog(v[1]?.skills || []);
+          }
         })
         .catch((e) => {
           if (current) fail(e.message);
@@ -188,6 +195,11 @@ export default function Review({ phase, me, onExpired }) {
   }
   if (phase === 11) return <Advisory expired={onExpired} />;
   if (!allowed) return <p>Review access is limited by your role.</p>;
+  const active = catalog.find(
+    (s) =>
+      s.id === "assigned-evidence" &&
+      s.review_state === "existing read-only policy",
+  );
   const ids = me.assets.filter((id) =>
     /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id),
   );
@@ -248,6 +260,31 @@ export default function Review({ phase, me, onExpired }) {
             Read assigned inventory, CIS-CAT, CVE and evidence summaries. An
             optional local model receives aggregate counts and flags only.
           </p>
+          <h3>AI Skills Library</h3>
+          <p>
+            Only assigned evidence review is available. Pending methods cannot
+            run or grant access.
+          </p>
+          <details>
+            <summary>Browse {catalog.length} versioned methods</summary>
+            {catalog.map((s) => (
+              <details key={s.sha256}>
+                <summary>
+                  {s.id} · {s.version} · {s.review_state}
+                </summary>
+                <p>{s.methodology}</p>
+                <p>
+                  {s.owner} · {s.risk} risk · {s.test_state}
+                </p>
+                <p>Required evidence · {s.required_evidence.join(", ")}</p>
+                <p>Permitted reads · {s.tools.join(", ") || "None"}</p>
+                <details>
+                  <summary>Schemas, tests and digest</summary>
+                  <pre>{JSON.stringify(s, null, 2)}</pre>
+                </details>
+              </details>
+            ))}
+          </details>
           {ids.length === 0 ? (
             <p>
               No assigned image IDs. Ask an administrator to review your scope.
@@ -257,10 +294,14 @@ export default function Review({ phase, me, onExpired }) {
               onChange={() => set(null)}
               onSubmit={(e) => {
                 e.preventDefault();
-                run(
-                  "analysis",
-                  Object.fromEntries(new FormData(e.currentTarget)),
-                );
+                run("analysis", {
+                  ...Object.fromEntries(new FormData(e.currentTarget)),
+                  skill: {
+                    id: active.id,
+                    version: active.version,
+                    sha256: active.sha256,
+                  },
+                });
               }}
             >
               <fieldset className="grid" disabled={busy}>
@@ -286,11 +327,16 @@ export default function Review({ phase, me, onExpired }) {
                   </select>
                 </label>
               </fieldset>
-              <button disabled={busy}>Review assigned evidence</button>
+              <button disabled={busy || !active}>
+                Review assigned evidence
+              </button>
             </form>
           )}
           {result && (
             <>
+              <p>
+                Method · {result.skill.id} · {result.skill.version}
+              </p>
               <h3>Human review required · {result.proposal.action}</h3>
               {result.gaps.map((g) => (
                 <p key={g}>{g}</p>
