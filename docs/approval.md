@@ -11,8 +11,8 @@
 | 6 | v0.6.0-dev | Accepted by product owner 2026-12-31 with live cloud validation deferred (reviewed commit `a817d15`) |
 | 7 | v0.7.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `e26ceb4`) |
 | 8 | v0.8.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `2439d8a`) |
-| 9 | v0.9.0-dev | Offline trials in development. Acceptance pending |
-| 10–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
+| 9 | v0.9.0-dev | Accepted 2026-12-31 at `85572d1`. Live validation deferred |
+| 10–25 | — | Continuous development authorized 2026-12-31 without intermediate acceptance pauses |
 
 ## Phase 7 acceptance
 
@@ -28,7 +28,7 @@ See [contract scope, security review and rollback](phase-5.md) and [test results
 
 ## Sequential roadmap
 
-The owner requested Phases 5 through 25 on 2026-12-31. The review criteria below summarize Master Design v2.5 section 17. Each row requires a separate owner decision. The request does not approve releases, cloud access or deployment.
+The owner requested Phases 5 through 25 on 2026-12-31. The review criteria below summarize Master Design v2.5 section 17. Validation remains required for each package. The request does not approve releases, cloud access or deployment.
 
 | Phase | Review criterion |
 |---|---|
@@ -104,4 +104,4 @@ Local-only unauthenticated service; no operational endpoints or real security da
 - [x] Display stale, missing, partial, interrupted and unsupported coverage.
 - [x] Check operator isolation, append-only storage and exact fixture recovery.
 - [ ] Validate real adapter behavior and native report retention. Live execution is disabled.
-- [ ] Product owner acceptance. Phase 10 remains locked.
+- [x] Owner accepted Phase 9 with live validation outstanding.

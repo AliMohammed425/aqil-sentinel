@@ -12,8 +12,8 @@ These instructions apply repository-wide. Follow the product owner's explicit ph
 - Phase 6 (v0.6.0-dev): accepted by the owner on 2026-12-31 with live cloud validation deferred. Only offline checks are configured. See docs/phase-6.md. No live provider access was authorized.
 - Phase 7 (v0.7.0-dev): accepted by the owner on 2026-12-31. Live infrastructure remains unverified and unauthorized. See docs/phase-7.md for offline adapter checks.
 - Phase 8 (v0.8.0-dev): accepted by the owner on 2026-12-31. See docs/phase-8.md. No scans or operational workflows.
-- Phase 9: development authorized. No live scans or operational access.
-- Phases 10–25: the owner requested sequential development through Phase 25 on 2026-12-31. Each phase remains locked until explicit acceptance of its predecessor. Never infer acceptance or deployment permission.
+- Phase 9: accepted by owner 2026-12-31 at 85572d1. Live scanner validation deferred.
+- Phases 10–25: owner authorized continuous development on 2026-12-31 without intermediate acceptance pauses. Track validation and outstanding work separately. Never infer operational, release or production permission.
 - Update this status and the approval register only with documented owner authorization. Never fabricate approvals, merge a phase automatically, or bypass validation.
 
 ## Development environment
@@ -54,4 +54,4 @@ For Phase 1, run from the repository root:
 - `docker compose up -d --build`; verify health and readiness via localhost and check actual PostgreSQL migration state.
 - `python -m playwright install --with-deps chromium` and `python tests/browser_smoke.py` where supported.
 
-Phase 1 is local-only and unauthenticated. Do not expose it publicly, enter real data, or enable operational security endpoints. See docs/test-results.txt for PostgreSQL, Docker and browser validation evidence. Do not claim SQLite tests prove PostgreSQL compatibility. Record commands, pass/fail results and blockers; never fabricate or recycle prior test results as newly executed. Keep simulated data clearly labeled. Report changes, remaining risks and any deviations to the owner. Stop at the current phase review gate.
+Phase 1 is local-only and unauthenticated. Do not expose it publicly, enter real data, or enable operational security endpoints. See docs/test-results.txt for PostgreSQL, Docker and browser validation evidence. Do not claim SQLite tests prove PostgreSQL compatibility. Record commands, pass/fail results and blockers; never fabricate or recycle prior test results as newly executed. Keep simulated data clearly labeled. Report changes, remaining risks and any deviations to the owner. Require independent production acceptance.
