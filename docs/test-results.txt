@@ -1,4 +1,35 @@
-........                                                                 [100%]
-8 passed in 0.80s
-BLOCKED: Chromium navigation to local server returned ERR_BLOCKED_BY_ADMINISTRATOR; browser acceptance pending.
-PASS: node --check frontend/app.js
+AQIL Sentinel v0.1.0 | Phase 1 validation | 2026-12-30
+Ubuntu 24.04.5 WSL 2, Python 3.12.3 (.venv), Node v26.15.1
+Docker 29.10.2, Compose v5.8.1
+
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS python -m pytest -q | 10 passed, one Starlette/AnyIO deprecation warning
+     Includes temporary SQLite upgrade/downgrade, unexpected revision rejection,
+     route restrictions, headers and phase gates. Initial sandbox run stalled
+     and was terminated. Complete suite passed with host access.
+PASS node --check frontend/app.js
+BLOCKED python -m playwright install --with-deps chromium required interactive sudo.
+PASS python -m playwright install chromium using existing system libraries
+PASS python tests/browser_smoke.py | local Uvicorn, Online, Not configured,
+     26 roadmap entries, locked Scan Center, refresh, no JS page errors.
+
+Isolated Compose validation with local .env and project aqil-phase1-review
+The default project's database was already beyond Phase 1. Left unchanged.
+PASS docker compose -p aqil-phase1-review config --quiet
+PASS docker compose -p aqil-phase1-review up -d --build
+PASS docker compose -p aqil-phase1-review ps | healthy DB, no host DB port,
+     app published only on 127.0.0.1:8000
+PASS docker compose -p aqil-phase1-review exec -T app alembic current
+     0001_foundation (head). psql confirmed PostgreSQL 17.12, same version_num,
+     app_metadata.id varchar(80) primary key and value varchar(255) required.
+PASS curl -fsS for localhost /api/v1/{health,ready,version,status}
+     ok, reachable_and_initialized, 0.1.0, awaiting_review, Phase 2 locked,
+     operations disabled. Additional Playwright check at 390x844 displayed
+     Online and Ready with 390px document width.
+PASS app image frontend directory contained only index.html, app.js and style.css.
+
+Security review covered routes, readiness errors, headers, request logging,
+container user, build exclusions and port bindings. Local unauthenticated use
+only. No dependency CVE assessment or PostgreSQL downgrade performed.
+Rollback by stopping the isolated project with docker compose -p aqil-phase1-review stop.
+Keep volumes intact and return to the approved design baseline.

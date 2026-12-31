@@ -21,3 +21,22 @@ def test_migration(tmp_path,monkeypatch):
     assert client.get('/api/v1/ready').status_code==503
     command.upgrade(Config('alembic.ini'),'head'); assert client.get('/api/v1/ready').status_code==200
     command.downgrade(Config('alembic.ini'),'base'); assert client.get('/api/v1/ready').status_code==503
+
+def test_unexpected_revision(tmp_path, monkeypatch):
+    import sqlite3
+    db = tmp_path / 'unexpected.db'
+    with sqlite3.connect(db) as conn:
+        conn.executescript("""
+            CREATE TABLE alembic_version(version_num TEXT);
+            INSERT INTO alembic_version VALUES ('unexpected');
+            CREATE TABLE app_metadata(id TEXT PRIMARY KEY, value TEXT);
+        """)
+    monkeypatch.setattr(main, 'URL', f'sqlite:///{db}')
+    response = client.get('/api/v1/ready')
+    assert response.status_code == 503
+    assert response.json()['database'] == 'schema_mismatch'
+
+def test_only_public_assets_served(tmp_path, monkeypatch):
+    monkeypatch.setattr(main, 'FRONTEND', tmp_path)
+    (tmp_path / 'extra.txt').write_text('fixture')
+    assert client.get('/extra.txt').status_code == 404

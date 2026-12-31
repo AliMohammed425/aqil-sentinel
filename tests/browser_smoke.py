@@ -11,8 +11,9 @@ try:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':1440,'height':1000}); errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto('http://127.0.0.1:8765/'); page.wait_for_function("document.querySelector('#health').textContent==='Online'")
-        assert page.locator('#db').inner_text()=='Not configured'
-        page.screenshot(path='docs/dashboard.png',full_page=True)
+        page.wait_for_function("document.querySelector('#db').textContent==='Not configured'")
+        if os.getenv('DASHBOARD_SCREENSHOT'):
+            page.screenshot(path=os.environ['DASHBOARD_SCREENSHOT'],full_page=True)
         page.get_by_role('button',name='Development Roadmap',exact=True).click(); assert page.locator('.step').count()==26
         page.get_by_role('button',name='Scan Center',exact=True).click(); assert 'intentionally locked' in page.locator('#content').inner_text()
         page.get_by_role('button',name='Overview',exact=True).click(); page.get_by_role('button',name='Refresh status').click(); page.wait_for_function("document.querySelector('#health').textContent==='Online'")

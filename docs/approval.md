@@ -9,14 +9,18 @@
 | Acceptance item | Result |
 |---|---|
 | Runnable API and health/version/status endpoints | Passed |
-| Dark navigation and module placeholders | Browser test blocked by environment policy; pending |
+| Dark navigation and module placeholders | Passed in Chromium, including locked Scan Center |
 | Phase gating and no privileged endpoints | Passed |
-| Initial migration and rollback | Passed with SQLite test substitute only |
-| PostgreSQL actual connection and Compose startup | Outstanding |
+| Initial migration and rollback | PostgreSQL upgrade passed. SQLite upgrade and rollback passed. PostgreSQL rollback untested |
+| PostgreSQL actual connection and Compose startup | Passed on isolated PostgreSQL 17.12 at 0001_foundation |
 | React/Next.js stack | Provisional deviation; review required |
 | Persistent audit logging, authentication, full inventory | Deferred per roadmap |
 
+See [validation evidence](test-results.txt). Owner acceptance and frontend stack decision remain pending.
+
 ## Release notes
+Readiness now rejects unexpected migration revisions. Static serving and frontend image contents are limited to the three dashboard files. Browser screenshots are opt-in.
+
 Initial runnable application, responsive charcoal/cobalt navigation, live health/status, 26-phase register, initial migration, local deployment configuration, API contract and tests. No real scanners, integrations or image operations. No production deployment authorized.
 
 ## Security review
