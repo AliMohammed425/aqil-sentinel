@@ -245,9 +245,9 @@ export default function Home() {
                         {String(i).padStart(2, "0")} · {p}
                       </span>
                       <small>
-                        {i < 7
+                        {i < 8
                           ? "Approved"
-                          : i === 7
+                          : i === 8
                             ? "In development"
                             : "Locked"}
                       </small>

@@ -1,6 +1,6 @@
 # AQIL Sentinel · Phase 7 private infrastructure adapters
 
-Local development only. Phases 0–6 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. Phases 8–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
+Local development only. Phases 0–7 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. Phase 8 follows repository sync. Phases 9–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
 
 ## Start in WSL 2
 

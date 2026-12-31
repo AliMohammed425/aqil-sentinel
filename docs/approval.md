@@ -9,12 +9,13 @@
 | 4 | v0.4.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `0136cbb`) |
 | 5 | v0.5.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `85ef45b`) |
 | 6 | v0.6.0-dev | Accepted by product owner 2026-12-31 with live cloud validation deferred (reviewed commit `a817d15`) |
-| 7 | v0.7.0-dev | Development authorized 2026-12-31. Acceptance pending |
-| 8–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
+| 7 | v0.7.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `e26ceb4`) |
+| 8 | v0.8.0-dev | Development authorized after repository sync. Acceptance pending |
+| 9–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
-## Phase 7 development
+## Phase 7 acceptance
 
-The [private infrastructure adapters](phase-7.md) use synthetic pages in the web application. See [validation evidence](test-results.txt). Live infrastructure access and Phase 8 implementation remain disabled. The Phase 6 deferral applies to public cloud validation only.
+The [private infrastructure adapters](phase-7.md) use synthetic pages in the web application. See [validation evidence](test-results.txt). Live infrastructure discovery remains unverified. The Phase 6 deferral applies to public cloud validation only.
 
 ## Phase 6 acceptance
 

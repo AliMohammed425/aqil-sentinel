@@ -1,6 +1,6 @@
 # Phase 7 · Private and on-premises adapters · 0.7.0-dev
 
-The owner accepted Phase 6 with live public cloud validation deferred and authorized Phase 7. Master Design v2.5 sections 17 and 23 call for provider-specific discovery checks. Phase 7 acceptance remains pending.
+The owner accepted Phase 6 with live public cloud validation deferred and authorized Phase 7. Master Design v2.5 sections 17 and 23 call for provider-specific discovery checks. Phase 7 was accepted on 2026-12-31. Live platform discovery remains unverified.
 
 ## Release notes and usage
 
@@ -38,4 +38,4 @@ Stop the isolated project with its original Compose settings. Preserve all volum
 - [x] Exercise all six supported metadata profiles offline.
 - [x] Verify malformed records, privilege denial, partial failure handling, per-role restrictions and audit events.
 - [ ] Verify live platform discovery for each authorized environment.
-- [ ] Obtain Phase 7 owner acceptance before starting Phase 8.
+- [x] Owner accepted Phase 7 at `e26ceb4`.
