@@ -1,0 +1,14 @@
+# Optional read-only inputs. No model endpoint or cloud access is enabled here.
+services:
+  app:
+    volumes:
+      - type: bind
+        source: ${AQIL_REVIEW_DIR:?Set an absolute directory containing only the two approved JSON inputs}
+        target: /opt/aqil-review
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      AQIL_ADVISORIES: /opt/aqil-review/advisories.json
+      AQIL_MODELS: /opt/aqil-review/models.json
+      AQIL_LOCAL_MODEL: disabled

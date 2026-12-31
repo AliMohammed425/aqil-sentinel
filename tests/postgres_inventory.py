@@ -172,6 +172,15 @@ def browse(user):
     from playwright.sync_api import expect, sync_playwright
 
     def serve(route):
+        if route.request.method == "POST":
+            assert route.request.url == "https://localhost/api/v1/review/analysis"
+            response = user.post(route.request.url, json=route.request.post_data_json)
+            route.fulfill(
+                status=response.status_code,
+                body=response.content,
+                content_type="application/json",
+            )
+            return
         assert route.request.method == "GET"
         assert route.request.url.startswith("https://localhost/")
         response = user.get(route.request.url)
@@ -193,8 +202,111 @@ def browse(user):
         page.get_by_label("History").select_option("lineage", timeout=6000)
         page.get_by_role("button", name="vm2").click(timeout=6000)
         expect(page.get_by_role("heading", name="vm2 ·")).to_be_visible()
+        page.get_by_role("button", name="AI Analyst", exact=True).click(timeout=6000)
+        page.get_by_role("button", name="Review assigned evidence").click(timeout=6000)
+        expect(
+            page.get_by_text("Human review required · review vendor guidance")
+        ).to_be_visible()
         browser.close()
     print("PASS Chromium inventory and child navigation")
+
+
+def review_adapter(user, uri, source):
+    import json
+    import socket
+    import tempfile
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+
+    from test_review import PROFILE
+
+    from backend.assessment import fingerprint
+
+    def scope(ids):
+        with psycopg.connect(uri) as owner:
+            owner.execute(
+                "UPDATE local_accounts SET assets=%s WHERE username='person'",
+                (json.dumps(ids),),
+            )
+
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        pytest.MonkeyPatch.context() as patch,
+        socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server,
+    ):
+        path = folder + "/test.sock"
+        config = Path(folder) / "models.json"
+        config.write_text(json.dumps({"profiles": [PROFILE]}))
+        patch.setenv("AQIL_MODELS", str(config))
+        patch.setenv("AQIL_MODEL_SOCKET", path)
+        patch.setenv("AQIL_LOCAL_MODEL", "enabled")
+        server.bind(path)
+        server.listen()
+        server.settimeout(5)
+
+        def respond(revoke):
+            for index, action in enumerate(
+                (
+                    "review manual evidence",
+                    "review vendor guidance",
+                    "review coverage",
+                    "review vendor guidance",
+                ),
+                1,
+            ):
+                conn, _ = server.accept()
+                with conn:
+                    packet = json.loads(conn.makefile("rb").readline())
+                    facts = packet["input"]["facts"]
+                    assert fingerprint(facts) == packet["input"]["citation"]
+                    if index == 4:
+                        assert set(facts) == {
+                            "coverage_missing",
+                            "vendor_review",
+                            "reports",
+                            "finding_count",
+                        }
+                        assert all(
+                            type(value) in (bool, int) for value in facts.values()
+                        )
+                        assert str(source) not in json.dumps(packet)
+                    if index == revoke:
+                        scope([])
+                    conn.sendall(
+                        json.dumps(
+                            {"action": action, "citations": [fingerprint(facts)]}
+                        ).encode()
+                        + b"\n"
+                    )
+                    if index == revoke:
+                        break
+
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            for revoke in (None, 3, 4):
+                task = pool.submit(respond, revoke)
+                response = user.post(
+                    "https://localhost/api/v1/review/analysis",
+                    json={"artifact": str(source), "model": PROFILE["name"]},
+                )
+                task.result(timeout=10)
+                if revoke:
+                    assert (
+                        response.status_code == 404
+                        and "evidence_sha256" not in response.text
+                    )
+                    scope([str(source)])
+                else:
+                    assert response.status_code == 200
+                    item = response.json()
+                    assert item["proposal"]["citations"] == [fingerprint(item["facts"])]
+                    assert item["evidence_sha256"] == fingerprint(item["evidence"])
+                    assert all(
+                        s["citation"] == fingerprint(item["evidence"][s["tool"]])
+                        for s in item["steps"]
+                    )
+    print(
+        "PASS local adapter redaction, validated citations and revocation before and after inference"
+    )
 
 
 def exercise(cid, uri, password):
@@ -278,6 +390,21 @@ def exercise(cid, uri, password):
             "UPDATE local_accounts SET assets=%s WHERE username='person'",
             (json.dumps([str(source)]),),
         )
+    analysis = "https://localhost/api/v1/review/analysis"
+    assert user.post(analysis, json={"artifact": child}).status_code == 404
+    with psycopg.connect(uri) as db:
+        initial = db.execute("SELECT count(*) FROM mcp_grants").fetchone()
+    answer = user.post(analysis, json={"artifact": str(source)})
+    assert answer.status_code == 200, answer.status_code
+    assert "redact-me" not in answer.text and "object_ref" not in answer.text
+    assert answer.json()["facts"]["finding_count"] == 1
+    review_adapter(user, uri, source)
+    assert len(answer.json()["tools"]) == 4 and not answer.json()["operations_enabled"]
+    with psycopg.connect(uri) as db:
+        assert db.execute("SELECT count(*) FROM mcp_grants").fetchone() == initial
+    print(
+        "PASS assigned evidence analysis, scope isolation and ephemeral grant cleanup"
+    )
     listing = user.get(inventory)
     assert listing.status_code == 200, listing.status_code
     assert [r["id"] for r in listing.json()["items"]] == [str(source)]

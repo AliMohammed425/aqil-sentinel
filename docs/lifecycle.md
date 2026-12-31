@@ -2,6 +2,8 @@
 
 This v0.10.0-dev integration increment connects local evidence review, a proposed plan, an independent decision and signed reporting. All exercise data is synthetic. Phase 10 is the first active package. No phase after 9 is accepted.
 
+See [Phases 10–13](batch-10-13.md) for the additional authenticated review APIs. The exercise workflow below remains synthetic.
+
 ## Local review
 
 Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic accounts. Check revision 0009_exercises. Keep MCP targets unset.
@@ -17,9 +19,9 @@ Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic 
 | Phase | Implemented locally | Outstanding |
 |---|---|---|
 | 10 | Version, profile and manual evidence checks plus [local XCCDF comparison and checklist coverage](phase-10.md) | Licensed mapping, native CIS-CAT and OpenSCAP reports and CAT exports |
-| 11 | Package matching, unknown and conflicting advisories, vendor fix and mitigation review | Vendor feeds, backports, CVSS, KEV and EPSS enrichment. Missing metrics remain null |
-| 12 | Explicit model selection policy with local-only egress denial | Real registry, vault and model evaluation |
-| 13 | Deterministic recommendations with evidence hashes and restricted actions | Approved inference and MCP orchestration |
+| 11 | Local snapshot, exact package matching, CVSS, KEV, EPSS, backport and mitigation review | Live feed provenance and vendor backport validation |
+| 12 | Operator profiles, local socket, evaluation checks and cloud denial | Real inference, vault integration and independent evaluation |
+| 13 | Scoped MCP read orchestration and constrained recommendations with evidence hashes | Approved model and operational evaluation |
 | 14 | Independent Admin decision, plan binding, expiry and duplicate protection | Production grant store, revocation and operational authorities |
 | 15 | Container manifest projection and parent digest | BuildKit isolation, SBOMs, Distroless compatibility and signed artifacts |
 | 16 | VM manifest projections for AWS, Azure, GCP and OCI | Provider-native builds and validation |

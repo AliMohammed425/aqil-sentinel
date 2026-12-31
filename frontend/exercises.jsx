@@ -1,3 +1,4 @@
+import Review from "./review";
 import ReportReview from "./report-review";
 import { useState, useEffect } from "react";
 
@@ -82,6 +83,9 @@ export default function Exercises({ me, phase, onExpired }) {
   }, []);
   return (
     <>
+      {phase >= 11 && phase <= 13 && (
+        <Review phase={phase} me={me} onExpired={onExpired} />
+      )}
       <div className="bar">
         <p>Offline exercise · Synthetic records · No operational authority</p>
         <button disabled={busy} onClick={() => load(0)}>

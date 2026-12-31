@@ -51,6 +51,7 @@ def main():
                 "tests/test_private.py",
                 "tests/test_scanners.py",
                 "tests/test_exercises.py",
+                "tests/test_review.py",
                 "-q",
                 "--tb=short",
             ],

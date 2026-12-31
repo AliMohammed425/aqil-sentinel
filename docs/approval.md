@@ -121,3 +121,15 @@ The owner removed intermediate development pauses on 2026-12-31. Phases 10–25 
 - [x] Compare compatible synthetic XCCDF results and block mismatched metadata in Chromium.
 - [x] Detect expected rules absent from both reports and match local evidence digests while preserving manual review.
 - [ ] Validate authorized native samples and manual evidence against applicable licensed profiles. See [viewer scope](phase-10.md).
+
+## Phases 10–13 · Local batch validation
+
+[Setup, requirements, security review and rollback](batch-10-13.md) · [Observed results](test-results.txt)
+
+- [x] Phase 10 · Read one synthetic ARF result, reject ambiguity and verify whole-file digest in text export.
+- [x] Phase 11 · Distinguish stale, unknown, conflicting, explicitly unfixed and vendor-backed records. Keep severity separate from priority.
+- [x] Phase 12 · Enforce local-only routing, model eligibility, evaluation, response validation and denial without fallback.
+- [x] Phase 13 · Verify scoped MCP projections, temporary grant removal, evidence citations and revocation during local analysis.
+- [ ] Validate licensed native scanner samples, authorized advisory data and operator-approved model service. Complete independent review before operational use.
+
+Development approval remains continuous. These results record local validation only.

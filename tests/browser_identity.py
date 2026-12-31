@@ -1,6 +1,8 @@
 """Real Chromium cookies against a temporary synthetic identity database."""
 
+import json
 import os
+from pathlib import Path
 import secrets
 import socket
 import subprocess
@@ -15,6 +17,7 @@ from alembic import command
 from alembic.config import Config
 from playwright.sync_api import sync_playwright
 from test_identity import account, engine
+from test_review import CLOUD,QUERY,VENDOR,snapshot
 
 
 def run():
@@ -27,6 +30,11 @@ def run():
         os.environ.update(
             DATABASE_URL=url, IDENTITY_KEY=secrets.token_hex(32), AUTH_MODE="local"
         )
+        feed=Path(temp)/"feed.json"
+        feed.write_text(json.dumps(snapshot([VENDOR])))
+        models=Path(temp)/"profiles.json"
+        models.write_text(json.dumps({"profiles":[CLOUD]}))
+        os.environ.update(AQIL_ADVISORIES=str(feed),AQIL_MODELS=str(models),AQIL_LOCAL_MODEL="disabled")
         command.upgrade(Config("alembic.ini"), "head")
         server = subprocess.Popen(
             [
@@ -104,6 +112,19 @@ def run():
                 with page.expect_download() as exported:
                     page.get_by_text("Download signed exercise JSON").click()
                 assert exported.value.suggested_filename.endswith(".json")
+                click("CVE Intelligence")
+                field("CVE identifier",QUERY["cve"])
+                field("Package and version",QUERY["package"])
+                page.get_by_label("Exposure",exact=True).select_option("public")
+                click("Check advisory")
+                page.get_by_text("immediate",exact=True).wait_for()
+                page.get_by_text("demo@2",exact=True).wait_for()
+                click("AI Model Setup")
+                assert page.get_by_role("button",name="Evaluate external").is_disabled()
+                assert "vault://" not in page.locator("#content").inner_text()
+                click("AI Analyst")
+                page.get_by_text("No assigned image IDs.",exact=False).wait_for()
+                print("PASS advisory lookup, blocked cloud model and unassigned analyst view")
                 click("Scan Center")
                 page.get_by_label("Trial scenario").select_option("stale")
                 click("Run offline trial")

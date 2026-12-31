@@ -1264,6 +1264,144 @@
         }
       }
     },
+    "/api/v1/review/advisories": {
+      "post": {
+        "tags": [
+          "Evidence review"
+        ],
+        "summary": "Intelligence",
+        "operationId": "intelligence_api_v1_review_advisories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Inquiry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/models": {
+      "get": {
+        "tags": [
+          "Evidence review"
+        ],
+        "summary": "Models",
+        "operationId": "models_api_v1_review_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/models/{name}/evaluate": {
+      "post": {
+        "tags": [
+          "Evidence review"
+        ],
+        "summary": "Evaluate Model",
+        "operationId": "evaluate_model_api_v1_review_models__name__evaluate_post",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{2,47}$",
+              "title": "Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/analysis": {
+      "post": {
+        "tags": [
+          "Evidence review"
+        ],
+        "summary": "Analyze",
+        "operationId": "analyze_api_v1_review_analysis_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Analysis"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -1331,6 +1469,28 @@
   },
   "components": {
     "schemas": {
+      "Analysis": {
+        "properties": {
+          "artifact": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Artifact"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[a-z][a-z0-9_-]{2,47}$",
+            "title": "Model",
+            "default": "rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact"
+        ],
+        "title": "Analysis"
+      },
       "Change": {
         "properties": {
           "action": {
@@ -1569,6 +1729,50 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Inquiry": {
+        "properties": {
+          "cve": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^CVE-[0-9]{4}-[0-9]{4,12}$",
+            "title": "Cve"
+          },
+          "package": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_./+@~:-]*$",
+            "title": "Package"
+          },
+          "exposure": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "internal",
+              "public"
+            ],
+            "title": "Exposure",
+            "default": "unknown"
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "normal",
+              "high"
+            ],
+            "title": "Criticality",
+            "default": "unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cve",
+          "package"
+        ],
+        "title": "Inquiry"
       },
       "Login": {
         "properties": {

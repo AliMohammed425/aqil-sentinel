@@ -12,7 +12,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import exercises, federation, gateway, identity, inventory, scanners
+from backend import exercises, federation, gateway, identity, inventory, review, scanners
 from backend.adapters import api as adapters
 
 VERSION = "0.10.0-dev"
@@ -36,6 +36,7 @@ app.include_router(adapters.router)
 app.include_router(inventory.router)
 app.include_router(scanners.router)
 app.include_router(exercises.router)
+app.include_router(review.router)
 
 
 @app.exception_handler(RequestValidationError)

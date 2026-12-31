@@ -218,6 +218,29 @@ def outbound(
         raise HTTPException(502, "MCP transport or validation failed") from None
 
 
+def issue(db, user, request, artifact, tool):
+    """Caller must check active session, scope and rate limit first."""
+    token = secrets.token_urlsafe(32)
+    expiry = min(iam.now() + 300, user.session_end, user.expires or user.session_end)
+    db.execute(
+        text("DELETE FROM mcp_grants WHERE expires<=:now"), {"now": iam.now()}
+    )
+    db.execute(
+        text(
+            "INSERT INTO mcp_grants(digest,session_digest,artifact,tool,expires) VALUES(:d,:s,:a,:tool,:e)"
+        ),
+        {
+            "d": digest("aqil-mcp:" + token),
+            "s": digest(request.cookies[iam.COOKIE]),
+            "a": artifact,
+            "tool": tool,
+            "e": expiry,
+        },
+    )
+    audit(db, user.username, "mcp.grant." + tool, artifact)
+    return {"token": token, "expires": expiry}
+
+
 @router.post("/grants", status_code=201)
 def grant(body: Grant, request: Request, store: iam.Store):
     with store.begin() as db:
@@ -228,27 +251,7 @@ def grant(body: Grant, request: Request, store: iam.Store):
         else:
             if not iam.rate(db, "mcp-grant:" + user.username, 10, 60):
                 raise HTTPException(429)
-            token = secrets.token_urlsafe(32)
-            expiry = min(
-                iam.now() + 300, user.session_end, user.expires or user.session_end
-            )
-            db.execute(
-                text("DELETE FROM mcp_grants WHERE expires<=:now"), {"now": iam.now()}
-            )
-            db.execute(
-                text(
-                    "INSERT INTO mcp_grants(digest,session_digest,artifact,tool,expires) VALUES(:d,:s,:a,:tool,:e)"
-                ),
-                {
-                    "d": digest("aqil-mcp:" + token),
-                    "s": digest(request.cookies[iam.COOKIE]),
-                    "a": artifact,
-                    "tool": body.tool,
-                    "e": expiry,
-                },
-            )
-            audit(db, user.username, "mcp.grant." + body.tool, artifact)
-            return {"token": token, "expires": expiry}
+            return issue(db, user, request, artifact, body.tool)
     raise HTTPException(403)
 
 

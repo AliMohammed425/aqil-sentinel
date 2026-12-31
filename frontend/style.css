@@ -474,3 +474,8 @@ td button {
 .local-review table {table-layout:fixed;width:100%;min-width:0}
 .local-review td {white-space:normal;overflow-wrap:anywhere}
 .local-review > summary {color:#acbaff;font-weight:600}
+.exercise fieldset {padding:0;border:none;min-width:0}
+.exercise fieldset label {display:grid;gap:.4rem;align-content:start;min-width:0}
+.exercise fieldset input,.exercise fieldset select {width:100%;margin:0}
+.review-metrics dt {color:var(--muted);font-size:.85rem}
+.review-metrics dd {margin:.35rem 0;font-weight:600}
