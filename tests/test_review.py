@@ -1,0 +1,219 @@
+import json
+import socket
+import threading
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+from fastapi import HTTPException
+from test_identity import account, client
+
+from backend.intelligence import Inquiry, lookup, severity
+from backend.model_policy import Profile, suggest
+
+pytest_plugins = ["test_identity"]
+BASE = "https://localhost/api/v1/review/"
+QUERY = {"cve": "CVE-0000-0000", "package": "demo@1", "exposure": "public"}
+VENDOR = {
+    "source": "vendor-demo",
+    "package": "demo@1",
+    "status": "affected",
+    "fix": "demo@2",
+}
+PROFILE = {
+    "name": "local-demo",
+    "kind": "local",
+    "purpose": "evidence-review",
+    "version": "demo-v1",
+    "enabled": True,
+    "evaluation": "demo",
+    "risk_review": "demo",
+}
+CLOUD = PROFILE | {
+    "kind": "cloud",
+    "name": "external",
+    "secret_ref": "vault://test/private",
+}
+
+
+def login(db, name, role):
+    user = client()
+    credentials, _ = account(db, name, role)
+    assert user.post("login", json=credentials).status_code == 200
+    return user
+
+
+def snapshot(vendors, age=0):
+    now = datetime.now(UTC) - timedelta(days=age)
+    return {
+        "generated": (now - timedelta(minutes=1)).isoformat(),
+        "expires": (now + timedelta(days=1)).isoformat(),
+        "entries": [
+            {
+                "id": QUERY["cve"],
+                "source": "demo",
+                "description": "Synthetic exercise only",
+                "cvss": 9.8,
+                "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                "kev": True,
+                "epss": 0.25,
+                "epss_at": (now - timedelta(hours=1)).isoformat(),
+                "vendors": vendors,
+            }
+        ],
+    }
+
+
+def test_intelligence(db, monkeypatch, tmp_path):
+    monkeypatch.delenv("AQIL_ADVISORIES", raising=False)
+    user = login(db, "reader", "Auditor")
+    url = BASE + "advisories"
+    assert client().post(url, json=QUERY).status_code == 401
+    assert user.post(url, json=QUERY).json()["snapshot"] == "unconfigured"
+    file = tmp_path / "feed.json"
+    monkeypatch.setenv("AQIL_ADVISORIES", str(file))
+    file.write_text(json.dumps(snapshot([VENDOR])))
+    answer = user.post(url, json=QUERY).json()
+    assert answer["priority"] == "immediate" and answer["severity"] == "critical"
+    assert answer["vendor_fix"] == "demo@2" and answer["metrics"]["epss"] == 0.25
+    assert (
+        user.post(url, json=QUERY | {"package": "other"}).json()["status"] == "unknown"
+    )
+    assert (
+        user.post(url, json=QUERY | {"endpoint": "example.invalid"}).status_code == 422
+    )
+    assert user.post(url, json=QUERY | {"cve": "invalid"}).status_code == 422
+    file.write_text(json.dumps(snapshot([VENDOR], 2)))
+    stale = lookup(Inquiry(**QUERY))
+    assert (
+        stale["snapshot"] == "stale"
+        and stale["vendor_fix"] is None
+        and stale["status"] == "unknown"
+    )
+    backport = {
+        "source": "demo",
+        "package": "demo@1",
+        "status": "patched",
+        "backport": True,
+    }
+    for vendors, status in [
+        ([VENDOR, backport], "conflict"),
+        ([backport], "patched"),
+        ([], "unknown"),
+        ([VENDOR | {"fix": None}], "affected"),
+    ]:
+        file.write_text(json.dumps(snapshot(vendors)))
+        result = lookup(Inquiry(**QUERY))
+        assert result["status"] == status and result["vendor_fix"] is None
+    no_fix = VENDOR | {
+        "fix": None,
+        "no_fix": True,
+        "mitigation": "review vendor instructions",
+    }
+    file.write_text(json.dumps(snapshot([no_fix])))
+    assert lookup(Inquiry(**QUERY))["patch_availability"] == "vendor reports no fix"
+    file.write_text(json.dumps(snapshot([no_fix, VENDOR])))
+    assert lookup(Inquiry(**QUERY))["status"] == "conflict"
+    file.write_text(json.dumps(snapshot([VENDOR]) | {"credentials": "invalid-field"}))
+    assert user.post(url, json=QUERY).status_code == 503
+    assert list(map(severity, [None, 0, 0.1, 4, 7, 9])) == [
+        "unknown",
+        "none",
+        "low",
+        "medium",
+        "high",
+        "critical",
+    ]
+
+
+def test_review_permissions(db, monkeypatch, tmp_path):
+    file = tmp_path / "models.json"
+    monkeypatch.setenv("AQIL_MODELS", str(file))
+    monkeypatch.setenv("AQIL_LOCAL_MODEL", "enabled")
+    file.write_text(json.dumps({"profiles": [PROFILE, CLOUD]}))
+    admin = login(db, "owner", "Admin")
+    analyst = login(db, "staff", "Analyst")
+    auditor = login(db, "observer", "Auditor")
+    assert auditor.get(BASE + "models").status_code == 403
+    assert (
+        auditor.post(BASE + "analysis", json={"artifact": str(uuid4())}).status_code
+        == 403
+    )
+    assert (
+        analyst.post(BASE + "analysis", json={"artifact": str(uuid4())}).status_code
+        == 404
+    )
+    assert (
+        analyst.post(
+            BASE + "analysis", json={"artifact": str(uuid4()), "tool": "exec"}
+        ).status_code
+        == 422
+    )
+    assert analyst.post(BASE + "models/local-demo/evaluate").status_code == 403
+    assert len(analyst.get(BASE + "models").json()["profiles"]) == 1
+    response = admin.get(BASE + "models")
+    assert "vault://" not in response.text
+    assert response.json()["profiles"][1]["available"] is False
+    assert admin.post(BASE + "models/external/evaluate").status_code == 403
+    monkeypatch.setenv("AQIL_LOCAL_MODEL", "disabled")
+    assert admin.post(BASE + "models/local-demo/evaluate").status_code == 403
+    file.write_text(json.dumps({"profiles": [PROFILE | {"url": "invalid"}]}))
+    assert admin.get(BASE + "models").status_code == 503
+
+
+def test_local_socket(db, monkeypatch, tmp_path):
+    file = tmp_path / "models.json"
+    file.write_text(json.dumps({"profiles": [PROFILE]}))
+    monkeypatch.setenv("AQIL_MODELS", str(file))
+    monkeypatch.setenv("AQIL_LOCAL_MODEL", "enabled")
+    path = str(tmp_path / "model.sock")
+    monkeypatch.setenv("AQIL_MODEL_SOCKET", path)
+    admin = login(db, "manager", "Admin")
+    received = []
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
+        server.bind(path)
+        server.listen()
+        server.settimeout(8)
+
+        def respond():
+            for action in [
+                "review manual evidence",
+                "review vendor guidance",
+                "review coverage",
+            ]:
+                conn, _ = server.accept()
+                with conn:
+                    packet = json.loads(conn.makefile("rb").readline())
+                    received.append(packet)
+                    conn.sendall(
+                        json.dumps(
+                            {
+                                "action": action,
+                                "citations": [packet["input"]["citation"]],
+                            }
+                        ).encode()
+                        + b"\n"
+                    )
+
+        thread = threading.Thread(target=respond, daemon=True)
+        thread.start()
+        answer = admin.post(BASE + "models/local-demo/evaluate")
+        thread.join(9)
+        assert answer.status_code == 200 and answer.json()["checks"] == 3
+        assert len(received) == 3 and "manager" not in json.dumps(received)
+    assert admin.post(BASE + "models/local-demo/evaluate").status_code == 502
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {"action": "exec"},
+        {"action": "review coverage", "citations": ["fabricated"]},
+        {"command": "refused"},
+    ],
+)
+def test_untrusted_output(monkeypatch, value):
+    monkeypatch.setattr("backend.model_policy.invoke", lambda p, packet: value)
+    with pytest.raises(HTTPException) as denied:
+        suggest({"coverage_missing": True}, "review coverage", Profile(**PROFILE))
+    assert denied.value.status_code == 502
