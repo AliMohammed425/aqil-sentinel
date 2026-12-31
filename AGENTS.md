@@ -6,7 +6,7 @@ These instructions apply repository-wide. Follow the product owner's explicit ph
 - Phase 0: approved on 2026-12-30.
 - Phase 1 (v0.1.0): approved on 2026-12-31.
 - Phase 2 (v0.2.0-dev): accepted by the product owner on 2026-12-31.
-- Phase 3 (v0.3.0-dev): development authorized by the owner on 2026-12-31. Acceptance pending. PostgreSQL storage only. See docs/phase-3.md for validation.
+- Phase 3 (v0.3.0-dev): accepted by the product owner on 2026-12-31. PostgreSQL storage only. See docs/phase-3.md for validation.
 - Phases 4–25: locked. Do not implement or enable them until the owner explicitly approves the preceding phase and authorizes the next one.
 - Update this status and the approval register only with documented owner authorization. Never fabricate approvals, merge a phase automatically, or bypass validation.
 

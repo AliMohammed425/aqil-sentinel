@@ -5,10 +5,10 @@
 | 0 | Design v2.5 | Approved by user 2026-12-30 |
 | 1 | v0.1.0 | Approved by product owner 2026-12-31 (reviewed commit `d761103`) |
 | 2 | v0.2.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `379e797`) |
-| 3 | v0.3.0-dev | Development authorized on 2026-12-31. Acceptance pending |
+| 3 | v0.3.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `31044b0`) |
 | 4–25 | — | Locked |
 
-## Phase 3 review
+## Phase 3 acceptance
 
 The owner authorized reuse of the Phase 3 database implementation. See the [storage requirements, review, rollback and checklist](phase-3.md) and [validation evidence](test-results.txt). Operational features remain disabled.
 

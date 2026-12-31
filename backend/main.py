@@ -76,7 +76,7 @@ def status():
         "phase_0": "approved",
         "phase_1": "approved",
         "phase_2": "approved",
-        "phase_3": "development_authorized",
+        "phase_3": "approved",
         "phase_4": "locked",
         "operations_enabled": False,
         "auth_mode": identity.mode(),

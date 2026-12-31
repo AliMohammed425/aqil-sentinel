@@ -1,6 +1,6 @@
 # Phase 3 · Backend database
 
-Design v2.5 sections 17, 24 and 25. Owner approved Phase 2 and authorized Phase 3 development on 2026-12-31. Phase 3 acceptance is pending. The Phase 2 live federation test remains outstanding.
+Design v2.5 sections 17, 24 and 25. Owner approved Phase 2 and authorized Phase 3 development on 2026-12-31. The product owner accepted Phase 3 on 2026-12-31. The Phase 2 live federation test remains outstanding.
 
 ## Release notes · 0.3.0-dev
 
@@ -58,4 +58,4 @@ See the [validation record](test-results.txt) for observed results. Run `python 
 - [x] Confirm reconnect persistence, append-only history and tenant isolation.
 - [x] Restore synthetic history in a second database and check lineage and audit records.
 - [x] Verify restricted login access and rejection of unexpected grants or disabled row security.
-- [ ] Owner acceptance of Phase 3. Phase 4 and later remain locked.
+- [x] Owner accepted Phase 3 at `31044b0`. Phase 4 and later remain locked.

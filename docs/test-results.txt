@@ -142,3 +142,8 @@ PASS docker compose config --quiet and up -d --build on a new project,
      0.3.0-dev, operations disabled. Chromium verified Ready and all 26
      roadmap labels. docker compose stop retained the isolated volume.
 Scope excludes live Phase 2 migration, cross-cluster recovery and live SSO.
+
+2026-12-31 | Product owner accepted Phase 3 at 31044b0.
+PASS npm --prefix frontend run build, python -m pytest -q (27 passed,
+one Starlette/AnyIO deprecation warning) and python tests/browser_smoke.py.
+API and Chromium verified Phase 3 approval and Phase 4 lock.
