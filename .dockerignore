@@ -1,0 +1,13 @@
+**
+!requirements.txt
+!alembic.ini
+!backend/*.py
+!backend/adapters/*.py
+!migrations/env.py
+!migrations/versions/*.py
+!frontend/package*.json
+!frontend/*.jsx
+!frontend/*.js
+!frontend/*.css
+!frontend/next.config.mjs
+!frontend/pages/*.jsx

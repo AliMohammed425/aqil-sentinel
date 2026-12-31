@@ -1,0 +1,329 @@
+AQIL Sentinel v0.1.0 | Phase 1 validation | 2026-12-30
+Ubuntu 24.04.5 WSL 2, Python 3.12.3 (.venv), Node v26.15.1
+Docker 29.10.2, Compose v5.8.1
+
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS python -m pytest -q | 10 passed, one Starlette/AnyIO deprecation warning
+     Includes temporary SQLite upgrade/downgrade, unexpected revision rejection,
+     route restrictions, headers and phase gates. Initial sandbox run stalled
+     and was terminated. Complete suite passed with host access.
+PASS node --check frontend/app.js
+BLOCKED python -m playwright install --with-deps chromium required interactive sudo.
+PASS python -m playwright install chromium using existing system libraries
+PASS python tests/browser_smoke.py | local Uvicorn, Online, Not configured,
+     26 roadmap entries, locked Scan Center, refresh, no JS page errors.
+
+Isolated Compose validation with local .env and project aqil-phase1-review
+The default project's database was already beyond Phase 1. Left unchanged.
+PASS docker compose -p aqil-phase1-review config --quiet
+PASS docker compose -p aqil-phase1-review up -d --build
+PASS docker compose -p aqil-phase1-review ps | healthy DB, no host DB port,
+     app published only on 127.0.0.1:8000
+PASS docker compose -p aqil-phase1-review exec -T app alembic current
+     0001_foundation (head). psql confirmed PostgreSQL 17.12, same version_num,
+     app_metadata.id varchar(80) primary key and value varchar(255) required.
+PASS curl -fsS for localhost /api/v1/{health,ready,version,status}
+     ok, reachable_and_initialized, 0.1.0, awaiting_review, Phase 2 locked,
+     operations disabled. Additional Playwright check at 390x844 displayed
+     Online and Ready with 390px document width.
+PASS app image frontend directory contained only index.html, app.js and style.css.
+
+Security review covered routes, readiness errors, headers, request logging,
+container user, build exclusions and port bindings. Local unauthenticated use
+only. No dependency CVE assessment or PostgreSQL downgrade performed.
+Rollback by stopping the isolated project with docker compose -p aqil-phase1-review stop.
+Keep volumes intact and return to the approved design baseline.
+
+AQIL Sentinel v0.1.0 | Phase 1 revalidation | 2026-12-31
+Ubuntu 24.04.5 WSL 2, supplied Windows-mounted checkout, Linux virtual
+environment, Python 3.12.3, Node v26.15.1, Docker 29.10.2, Compose v5.8.1.
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS python -m pytest -q | 10 passed, 1 Starlette/AnyIO deprecation warning.
+     Sandbox run stalled and was stopped. Host run passed, including temporary
+     SQLite migration and rollback, schema mismatch, headers and route gates.
+PASS node --check frontend/app.js
+BLOCKED python -m playwright install --with-deps chromium required sudo.
+PASS python -m playwright install chromium with existing system libraries.
+PASS python tests/browser_smoke.py after replacing CSP-blocked JavaScript
+     evaluation with locator assertions. Uvicorn, live health, unconfigured
+     DB, 26 phases, locked Scan Center, refresh and no page errors.
+     Synthetic 503 with misleading ready status and empty gate response
+     both displayed Unavailable.
+
+Port 8000 was occupied. Used fresh project aqil-p1-2wtue4 with local .env
+and a temporary second Compose file replacing app.ports via !override
+with ["127.0.0.1:18761:8000"]. Existing services and volumes left intact.
+PASS docker compose config --quiet (base and isolated override)
+PASS docker compose up -d --build (isolated), initial start and rebuild.
+PASS docker compose ps | healthy DB without host port, loopback app only.
+PASS docker compose exec -T app alembic current | 0001_foundation (head).
+     psql SHOW server_version, SELECT version_num FROM alembic_version
+     and \d app_metadata confirmed PostgreSQL 17.12, same revision,
+     id varchar(80) primary key and value varchar(255) required.
+PASS curl -fsS on loopback /api/v1/{health,ready,version,status} returned
+     ok, reachable_and_initialized, 0.1.0, awaiting_review, Phase 2 locked,
+     operations disabled. Chromium 390x844 showed Online, Ready, width 390.
+PASS docker compose stop (isolated). Volume retained. No PostgreSQL downgrade.
+
+Security review covered route exposure, headers, error handling, logging,
+Docker context and bindings. Verified app UID 10001 and just three frontend
+files in the image. No dependency CVE scan. Local unauthenticated use only.
+
+2026-12-31 | After owner acceptance of d761103
+PASS python -m pytest -q (10 passed, one Starlette/AnyIO warning),
+node --check frontend/app.js and python tests/browser_smoke.py.
+API gate and Chromium roadmap reflect approval of Phases 0 and 1 only.
+
+2026-12-31 | Phase 2 v0.2.0-dev | isolated WSL 2 Linux worktree
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS frontend npm ci --no-audit --no-fund and npm run build (static export)
+PASS python -m pytest -q | 27 passed after bootstrap hardening, one
+     Starlette/AnyIO deprecation warning. Includes temporary SQLite rollback.
+PASS python tests/postgres_identity.py | 8 repeated identity tests on
+     disposable PostgreSQL 17, one warning. Synthetic signed SSO gateway,
+     group mapping, SCIM deactivation, MFA, sessions and authorization.
+PASS python tests/browser_smoke.py | Chromium service overview, phase
+     gates and simulated misleading readiness error.
+PASS PYTHONPATH=. python tests/browser_identity.py | synthetic Admin created
+     an Auditor, verified audit listing, activation, MFA, recovery, logout,
+     HttpOnly isolation and denial of user management. Narrow layout checked.
+PASS app.openapi() matched docs/openapi.json.
+PASS docker compose config --quiet and up -d --build with isolated project
+     aqil2-srxtq5, temporary credentials and app port 127.0.0.1:18762.
+     Initial curl reset during startup. Retry after startup returned ready.
+     Health ok, operational actions disabled. docker compose exec -T app
+     alembic current and psql verified 0003_identity on PostgreSQL 17.12.
+     Rebuilt after bootstrap change. Tested first-run provisioning on the
+     empty review database, three synthetic pending accounts and repeat
+     refusal. docker compose stop retained the review volume.
+OPEN Live provider integration, production key management, external audit
+     retention and owner acceptance. No production accounts or deployment.
+
+2026-12-31 | Product owner accepted Phase 2 at 379e797.
+PASS npm --prefix frontend run build, python -m pytest -q (27 passed,
+one Starlette/AnyIO deprecation warning), python tests/browser_smoke.py.
+API and Chromium confirmed Phase 2 approved and Phase 3 locked.
+Live gateway validation and production readiness remain open.
+
+2026-12-31 | Phase 2 MFA QR enrollment
+PASS npm --prefix frontend run build and python tests/browser_smoke.py.
+PASS AQIL_TEST_QR=1 python tests/browser_identity.py with project root,
+Pillow and zxing-cpp on PYTHONPATH. Decoded the synthetic QR at 360px,
+matched issuer, username and manual key, activated with the decoded TOTP
+and verified removal of the QR after activation.
+PASS python -m pytest -q (27 passed, one Starlette/AnyIO warning).
+PASS docker compose up -d --no-deps --build app. Ready after startup
+retries. QR bundle present and all three pending enrollments still valid.
+
+2026-12-31 | Phase 3 v0.3.0-dev | WSL 2 isolated worktree
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS frontend npm ci --no-audit --no-fund and npm run build
+PASS python -m pytest -q | 27 passed, one Starlette/AnyIO deprecation warning.
+PASS python tests/postgres_identity.py | 8 repeated tests passed, one warning.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | PostgreSQL 17
+     upgrade from 0003_identity with a synthetic account, empty downgrade,
+     re-upgrade, refusal of populated rollback, append-only history, tenant
+     and artifact isolation, cycle rejection, login with limited grants.
+     Readiness failed on unexpected artifact SELECT or disabled evidence
+     row security and recovered after each correction. Reconnect and
+     pg_dump/pg_restore to a second database in the disposable cluster
+     preserved failed and completed results, lineage, audit and tenant scope.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary decoder libraries on PYTHONPATH.
+     Verified synthetic user activation from QR, recovery and role denial.
+PASS OpenAPI equality and separate mode 0600 Phase 3 enrollment filename
+     with existing Phase 2 fixture and mocked Docker command. No overwrite.
+PASS docker compose config --quiet and up -d --build on a new project,
+     private temporary settings and loopback app port 18763. Migration
+     exited 0. Initial curl reset during startup, retry returned ready.
+     docker compose exec -T app alembic current reported 0004_inventory.
+     psql verified PostgreSQL 17.12, 21 row-secured tables and no superuser,
+     BYPASSRLS or artifact SELECT for aqil_web_local. Health ok, version
+     0.3.0-dev, operations disabled. Chromium verified Ready and all 26
+     roadmap labels. docker compose stop retained the isolated volume.
+Scope excludes live Phase 2 migration, cross-cluster recovery and live SSO.
+
+2026-12-31 | Product owner accepted Phase 3 at 31044b0.
+PASS npm --prefix frontend run build, python -m pytest -q (27 passed,
+one Starlette/AnyIO deprecation warning) and python tests/browser_smoke.py.
+API and Chromium verified Phase 3 approval and Phase 4 lock.
+
+2026-12-31 | Phase 4 MCP gateway v0.4.0-dev | isolated WSL worktree
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI equality, frontend npm ci --no-audit --no-fund and npm run build.
+PASS python -m pytest -q | 48 passed, one Starlette/AnyIO deprecation warning.
+PASS python tests/postgres_identity.py | 29 identity and gateway tests
+     repeated on disposable PostgreSQL 17, one warning. Includes disabled
+     registration, role restrictions, pinning, rate limits, expiry, scope
+     removal, unknown tool denial, loopback TLS, redirect denial, schema
+     drift, malformed JSON, timeout and credential audience checks.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | migration and empty
+     downgrade, populated rollback refusal, all four scoped reads, evidence
+     redaction, logout revocation, tenant isolation, integrity and restore.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with the project root and test-only decoder libraries on PYTHONPATH.
+     Chromium exercised registration, enable, discover, local status, disable,
+     user creation, QR activation, logout and role checks.
+PASS docker compose config --quiet and up -d --build | temporary private
+     settings, no remote targets, new project, loopback port 18764. Initial
+     curl reset at startup, retry ready. PostgreSQL 17.12. alembic current
+     reported 0005_gateway at head. Registry and grants empty. Web login
+     could execute mcp_read but lacked direct artifact SELECT. Bundled
+     seccomp diagnostic returned ready. Chromium checked readiness, all
+     phase labels and unauthenticated registry denial. Phase 5 locked.
+     docker compose stop retained the isolated volume.
+OPEN No external MCP endpoint, vault agent or live SSO provider tested.
+     No live account migration. Owner review of protocol subset pending.
+
+2026-12-31 | Owner accepted Phase 4 at 0136cbb.
+PASS npm --prefix frontend run build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 5 authorized and Phase 6 locked.
+
+2026-12-31 | Phase 5 provider adapter framework v0.5.0-dev | WSL 2
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI comparison, frontend npm ci --no-audit --no-fund and npm run build.
+PASS python -m pytest -q tests/test_adapters.py | 21 passed.
+PASS python -m pytest -q | 69 passed including the adapter suite.
+PASS python tests/postgres_identity.py | 50 cases repeated on PostgreSQL 17.
+     Pytest reported one Starlette/AnyIO deprecation warning per run.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | controlled synthetic
+     interruption persisted as failed with no count, retry returned the same
+     record, artifact count stayed at two. Verified role isolation, readiness
+     rejection on excess grants and disabled row security, immutable history,
+     downgrade refusal, scoped MCP access, revocation and pg_dump/pg_restore
+     to a second database including the failed synthetic job.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary QR decoder libraries on PYTHONPATH.
+     Admin ran complete, empty and interrupted checks. Auditor did not see
+     the adapter menu. QR activation, MCP and session regression checks passed.
+PASS docker compose config --quiet and up -d --build | fresh private settings
+     on loopback port 18765. Initial curl reset during startup, retry ready.
+     PostgreSQL 17.12, Alembic 0006_adapter_checks at head. Empty check and
+     artifact tables. Web role allowed INSERT on checks, denied UPDATE,
+     DELETE and TRUNCATE and direct artifact SELECT. Chromium verified Ready,
+     anonymous adapter denial and all 26 roadmap labels. Phase 6 locked.
+     docker compose stop retained the isolated volume.
+Scope is synthetic only. No live provider credentials, remote inventory,
+existing user database migration or production deployment.
+
+2026-12-31 | Owner accepted Phase 5 at 85ef45b.
+PASS npm --prefix frontend run build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 6 authorized and Phase 7 locked.
+
+2026-12-31 | Phase 6 public cloud adapters v0.6.0-dev | WSL 2
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI equality, frontend npm ci --no-audit --no-fund, npm run build,
+     Prettier on adapters.jsx and Ruff on backend/adapters and test_cloud.py.
+PASS python -m pytest -q tests/test_cloud.py | 22 offline cases passed.
+     Eight service fixtures, scope mismatches, privilege denial, paging,
+     timeout and expiry, invalid input, role restrictions, audit and limits.
+PASS python -m pytest -q | 91 passed including the 22 cases above.
+PASS python tests/postgres_identity.py | 72 repeated tests on PostgreSQL 17.
+     Each pytest run reported one existing Starlette/AnyIO warning.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | all eight fixture
+     checks under restricted web role, no artifact additions, history,
+     isolation, rollback refusal, scoped MCP reads and dump/restore passed.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary test-only QR decoder on PYTHONPATH.
+     Chromium verified eight fixture rows and existing Phase 5 scenarios,
+     role checks, MCP, enrollment, QR activation, logout and phase gates.
+PASS docker compose config --quiet and up -d --build on isolated loopback
+     port 18766. Initial reset during startup, ready on retry. PostgreSQL
+     17.12, unchanged head 0006_adapter_checks. No direct inventory SELECT.
+     Chromium verified anonymous denial for both adapter routes, Ready and
+     all 26 roadmap labels. Phase 7 locked. docker compose stop retained
+     the isolated volume.
+OPEN All provider tests used local SDK-shaped fixtures. Live AWS, Azure,
+     GCP and Oracle Cloud SDK clients, broker and per-provider inventory
+     acceptance remain unverified. No live accounts, credentials or data used.
+
+2026-12-31 | Owner accepted Phase 6 at a817d15 with live cloud checks deferred.
+PASS frontend build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 7 authorized, Phase 8 locked.
+
+2026-12-31 | Phase 7 private infrastructure v0.7.0-dev | isolated WSL worktree
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI equality, frontend npm ci --no-audit --no-fund, npm run build,
+     Prettier on adapters.jsx and Ruff on backend/adapters and test_private.py.
+PASS python -m pytest -q tests/test_private.py | 34 offline cases passed.
+     Six metadata profiles, empty and paginated results, partial failures,
+     scope and endpoint denial, malformed records, roles, audit and limits.
+PASS python -m pytest -q | 125 passed including the 34 cases above.
+PASS python tests/postgres_identity.py | 106 cases repeated on PostgreSQL.
+     Each pytest run reported one Starlette/AnyIO deprecation warning.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | six private checks
+     under restricted role, public cloud fixtures, unchanged artifact count,
+     isolation, gateway revocation, history protection and dump/restore.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary test-only decoder libraries on PYTHONPATH.
+     Chromium showed six private and eight public fixture results together.
+     QR enrollment, gateway controls, access restrictions and logout passed.
+PASS docker compose config --quiet and up -d --build on isolated loopback
+     port 18767. Initial curl reset, ready after retry. Unchanged revision
+     0006_adapter_checks at head. Anonymous adapter access denied. Chromium
+     confirmed Ready and all 26 roadmap labels. Phase 6 approved with live
+     cloud validation deferred, Phase 7 authorized, Phase 8 locked. Review
+     containers stopped with docker compose stop and volume retained.
+OPEN Only built-in metadata fixtures were used. No native platform clients,
+     live private infrastructure or existing account databases were accessed.
+     Phase 7 acceptance and live discovery checks remain outstanding.
+
+2026-12-31 | Owner accepted Phase 7 at e26ceb4. Live discovery remains unverified.
+PASS frontend build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 8 follows repository sync, Phase 9 locked.
+
+2026-12-31 Phase 8 local validation, synthetic fixtures
+- pip check and FastAPI schema comparison passed. Ruff corrected import ordering.
+- python -m pytest -q passed 125 tests including 10 foundation tests. python tests/postgres_identity.py passed 106 separately. Both emitted a Starlette/AnyIO deprecation warning.
+- AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py passed on PostgreSQL 17. Verified restart, migrations, rollback protection, restored history, grants, tenant isolation, 12 history sections, sibling visibility before and after scope changes, failed and completed scans, redaction and Chromium child navigation through the authenticated ASGI client.
+- npm run build, python tests/browser_smoke.py and AQIL_TEST_QR=1 python tests/browser_identity.py passed.
+- Isolated Compose config, build and startup passed on localhost port 18768. Checked Alembic current, readiness, restricted grants, anonymous adapter denial, operations disabled and 26 roadmap entries. Stopped review stack with volume retained.
+- Live cloud validation remains deferred. No live private infrastructure tests or production approval.
+2026-12-31 Phase 8 acceptance update. Foundation tests 10 passed with one deprecation warning. Frontend build and Chromium smoke passed including roadmap and disabled scan page.
+
+2026-12-31 Phase 9 offline trial increment
+- pip check, schema comparison and Ruff checks on the scanner API, migration and scanner/inventory tests passed.
+- Initial pytest before frontend export failed three static-file checks. After npm ci and npm run build, python -m pytest -q passed 131 tests. python tests/postgres_identity.py passed 112 tests on disposable PostgreSQL. Each suite reported one Starlette/AnyIO deprecation warning.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 python tests/browser_identity.py passed including anonymous lockout, signed-in stale fixture coverage and linked repeat.
+- Isolated Compose config, build and startup passed on loopback port 18769. Readiness succeeded after startup retries. Alembic current returned 0008_scanner_trials (head). Anonymous trial history returned 401. Stopped the project and retained its volume.
+- Initial inventory integration run reached the new history protection before older downgrade checks. Reordered setup to exercise each guard independently. AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py then passed, including restricted grants, deletion denial, downgrade refusal, restart, inventory navigation and exact recovery of raw trial data from a PostgreSQL dump.
+- All scanner outputs were synthetic. Native scanner execution, feeds, coverage and report formats remain unverified.
+
+2026-12-31 Phase 9 acceptance and continuous development through Phase 25
+- Phase 9 acceptance commit 8f08ef5 passed 10 foundation tests, frontend build and Chromium roadmap checks.
+- Integration branch phases/10-25-development, v0.10.0-dev. pip check, OpenAPI schema comparison and npm run build passed. Ruff passed on the new Python modules, migration and exercise tests.
+- Final python -m pytest -q passed 146 tests. python tests/postgres_identity.py separately passed 127 tests on disposable PostgreSQL. Results overlap. Both runs emitted the Starlette/AnyIO deprecation warning.
+- python tests/browser_smoke.py passed. Initial browser_identity.py timed out locating the scenario field. Added explicit select labels. AQIL_TEST_QR=1 python tests/browser_identity.py passed on rerun, including conflict review, no self-approval button, exercise download, existing QR enrollment and logout.
+- AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py passed. Restricted web role created an exercise. PostgreSQL rejected deletion and downgrade with history. Restored JSON matched the original request. Inventory isolation, reconnect, dump and restore, and Chromium navigation passed.
+- Docker Compose config, build and startup passed in a fresh loopback project at port 18770. Readiness succeeded on retry. Alembic current returned 0009_exercises (head). Anonymous exercise history returned 401. Stopped the stack and retained its volume. Compose smoke preceded the final comparison, verification utility and expiry changes. The final host-side browser and database suites covered the revised code.
+- Unit and API coverage included conflicting and missing records, expired and altered requests, independent reviewers, unsupported model routing, restricted actions, absent runtime checks, tampered signatures, untrusted keys and evidence bindings. See docs/lifecycle.md for open work. Synthetic records only. No live tool execution, release, pilot or production validation.
+
+2026-12-31 Phase 10 local XCCDF viewer increment
+- npm run build and Prettier checks passed. Ruff passed on tests/browser_report.py.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 PYTHONPATH=. python tests/browser_identity.py passed in Chromium with the test QR dependencies on the import path. The synthetic report checks verified baseline and follow-up comparison, metadata mismatch denial, invalid follow-up suppression, missing rules, duplicates, overrides, filtering, pagination, file digest, unsigned JSON download and no report upload observed.
+- python -m pytest -q passed 146 tests with one Starlette/AnyIO deprecation warning. No backend or database changes. No live scanner, licensed benchmark or native vendor sample validation.
+
+2026-12-31 Phase 10 expected-rule checklist and local evidence
+- npm run build, Prettier checks on the three viewer files and Ruff on tests/browser_report.py passed.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 python tests/browser_identity.py passed using Chromium and the local QR test dependencies. Verified omissions across both reports, template digests, mismatched version and report rejection, duplicate IDs, invalid hashes, file replacement, separate manual review status, reset on XML replacement and export without evidence bytes or filenames. No report uploads observed.
+- First backend run had one fixture login 401 before the adapter role assertions and 145 passes. Possible TOTP rollover. Added a test-only timing guard. The individual test passed three consecutive runs. Final python -m pytest -q passed 146 tests. python tests/postgres_identity.py separately passed 127 overlapping tests. Both emitted one Starlette/AnyIO deprecation warning. Chromium identity and checklist checks passed again after the fixture change.
+- No live scans, native vendor report validation or licensed benchmark claims. No production authentication or schema changes.
+
+2026-12-31 Phases 10–13 development batch, WSL synthetic data
+- npm run build, targeted Prettier and Ruff checks, pip check and OpenAPI comparison passed. First Chromium run timed out selecting Exposure. Added explicit accessible names. python tests/browser_smoke.py and AQIL_TEST_QR=1 PYTHONPATH=. python tests/browser_identity.py then passed with local QR dependencies, including ARF parsing and summary, XCCDF coverage, advisory lookup, disabled cloud evaluation, unassigned analyst and login controls.
+- python -m pytest -q passed 152 tests. python tests/postgres_identity.py passed 133 tests separately on disposable PostgreSQL. Suites overlap and each emitted one Starlette/AnyIO deprecation warning.
+- Optional compose.review.yaml with temporary synthetic inputs passed config --quiet, build and startup on localhost port 18770. Readiness succeeded after startup retries. Checked health, operations disabled, anonymous model registry denied, PostgreSQL 17.12 and Alembic 0009_exercises. Confirmed the app container read the snapshot and both example model profiles remained blocked. Stopped the isolated stack and retained its volume.
+- AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py passed with Chromium, restricted role, four read tools, no leaked MCP grants, restart and restored records. After the full suites and Compose smoke, added an extra scope check after model evaluation and before submitting aggregates. Repeated the PostgreSQL inventory script with an in-process Unix socket responder. Verified redaction, scoped citations, refusal when access changed before or during analysis, browser workflow and recovery. Rechecked OpenAPI.
+- No external model calls, live vulnerability discovery, real vendor feed downloads, licensed benchmark execution or deployment. The test responder validates the local contract and does not measure real model quality.
+
+2026-12-31 Phases 14–19 · WSL offline factory rehearsal
+- python -m pip check, npm run build, focused Ruff and Prettier checks and generated OpenAPI equality passed.
+- python -m pytest -q passed 161 tests. python tests/postgres_identity.py passed 142 overlapping tests on disposable PostgreSQL. One deprecation warning per suite.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 PYTHONPATH=. python tests/browser_identity.py passed Chromium smoke, assessment, advisory, access and session checks.
+- AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py passed. Chromium exercised approval, OCI fixture preparation, validation and the release boundary. Verified database privileges, immutable events, populated downgrade refusal and exact signed history after restore. Independent decisions, runtime drift and rollback were exercised through automated API tests.
+- Isolated Compose startup on localhost port 18774 reached readiness after connection retries. Health, blocked operations and anonymous denial passed. PostgreSQL 17.12 reported Alembic 0010_factory at head and no web role mutation privileges on existing events. Stopped the stack and kept its volume.
+- Synthetic exercises only. No live hardening, provider builds, scans, publication, deployment or real rollback.
+
+2026-12-31 Phases 20–25 · WSL synthetic governance exercises
+- npm run build, Prettier, pip check, OpenAPI equality and targeted Ruff passed after sorting two Python imports.
+- python -m pytest -q passed 164 tests. Added a negative case for a correctly signed but inconsistent score and repeated python -m pytest -q tests/test_factory.py with 13 passing. python tests/postgres_identity.py passed 146 including that additional case. These suites overlap and each emitted one warning.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 PYTHONPATH=. python tests/browser_identity.py passed Chromium smoke, review, sign-in and denial checks.
+- AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py passed all six Governance views, production blocked heading, approval separation, tenant isolation, restart, downgrade protection and exact restored factory signatures and records.
+- Local Compose build on port 18775 passed readiness after startup retries, health, anonymous denial, disabled operations, PostgreSQL 17.12 and revision 0010_factory. Stopped the isolated project with its volume retained.
+- No external compliance verification, ongoing feed, model evaluation, site recovery, pilot or production rollout. Security checks are local regression tests only.
