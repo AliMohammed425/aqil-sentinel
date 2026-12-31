@@ -13,7 +13,7 @@ def test_health():
 
 
 def test_version():
-    assert client.get("/api/v1/version").json()["version"] == "0.2.0-dev"
+    assert client.get("/api/v1/version").json()["version"] == "0.3.0-dev"
 
 
 def test_gate():
@@ -22,7 +22,8 @@ def test_gate():
         s["phase_0"] == "approved"
         and s["phase_1"] == "approved"
         and s["phase_2"] == "approved"
-        and s["phase_3"] == "locked"
+        and s["phase_3"] == "development_authorized"
+        and s["phase_4"] == "locked"
         and not s["operations_enabled"]
     )
 
@@ -58,7 +59,9 @@ def test_migration(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "URL", url)
     assert client.get("/api/v1/ready").status_code == 503
     command.upgrade(Config("alembic.ini"), "head")
-    assert client.get("/api/v1/ready").status_code == 200
+    response = client.get("/api/v1/ready")
+    assert response.status_code == 503
+    assert response.json()["database"] == "postgresql_required"
     command.downgrade(Config("alembic.ini"), "base")
     assert client.get("/api/v1/ready").status_code == 503
 

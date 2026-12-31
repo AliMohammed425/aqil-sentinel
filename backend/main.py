@@ -14,7 +14,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend import federation, identity
 
-VERSION = "0.2.0-dev"
+VERSION = "0.3.0-dev"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aqil")
 app = FastAPI(
@@ -22,7 +22,7 @@ app = FastAPI(
     redoc_url=None,
     title="AQIL Sentinel",
     version=VERSION,
-    description="Phase 2 identity; no operational security actions.",
+    description="Phase 3 database; no operational security actions.",
 )
 URL = os.getenv("DATABASE_URL", "")
 
@@ -67,7 +67,7 @@ def health():
 
 @app.get("/api/v1/version")
 def version():
-    return {"version": VERSION, "phase": 2, "baseline": "2.5", "mode": "development"}
+    return {"version": VERSION, "phase": 3, "baseline": "2.5", "mode": "development"}
 
 
 @app.get("/api/v1/status")
@@ -76,7 +76,8 @@ def status():
         "phase_0": "approved",
         "phase_1": "approved",
         "phase_2": "approved",
-        "phase_3": "locked",
+        "phase_3": "development_authorized",
+        "phase_4": "locked",
         "operations_enabled": False,
         "auth_mode": identity.mode(),
         "database_configured": bool(URL),
@@ -103,9 +104,30 @@ def ready():
                 conn.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                != "0003_identity"
+                != "0004_inventory"
             ):
                 return JSONResponse(status_code=503, content={"status": "not_ready", "database": "schema_mismatch"})
+            if conn.dialect.name != "postgresql":
+                return JSONResponse(status_code=503, content={"status": "not_ready", "database": "postgresql_required"})
+            # Storage-only phase. The identity service must not read or modify inventory.
+            protected = conn.scalar(text("""
+                SELECT count(*) FROM pg_class c
+                WHERE c.relnamespace = 'public'::regnamespace
+                  AND c.relkind = 'r' AND c.relrowsecurity
+                  AND c.relname IN (
+                    'tenants', 'provider_accounts', 'provider_connections', 'image_families',
+                    'image_versions', 'artifacts', 'artifact_observations', 'artifact_lineage',
+                    'evidence', 'sboms', 'software_components', 'scan_jobs',
+                    'scan_results', 'findings', 'plans', 'approval_records',
+                    'build_records', 'release_records', 'deployment_records', 'audit_events'
+                  )
+                  AND NOT has_table_privilege(c.oid,
+                      'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
+            """))
+            if protected != 20 or not conn.scalar(
+                text("SELECT row_security_active('public.local_accounts')")
+            ):
+                raise RuntimeError("Inventory or identity isolation unavailable")
             identity.key("check")
             if identity.mode() != "local":
                 federation.config()

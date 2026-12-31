@@ -114,3 +114,31 @@ and verified removal of the QR after activation.
 PASS python -m pytest -q (27 passed, one Starlette/AnyIO warning).
 PASS docker compose up -d --no-deps --build app. Ready after startup
 retries. QR bundle present and all three pending enrollments still valid.
+
+2026-12-31 | Phase 3 v0.3.0-dev | WSL 2 isolated worktree
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS frontend npm ci --no-audit --no-fund and npm run build
+PASS python -m pytest -q | 27 passed, one Starlette/AnyIO deprecation warning.
+PASS python tests/postgres_identity.py | 8 repeated tests passed, one warning.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | PostgreSQL 17
+     upgrade from 0003_identity with a synthetic account, empty downgrade,
+     re-upgrade, refusal of populated rollback, append-only history, tenant
+     and artifact isolation, cycle rejection, login with limited grants.
+     Readiness failed on unexpected artifact SELECT or disabled evidence
+     row security and recovered after each correction. Reconnect and
+     pg_dump/pg_restore to a second database in the disposable cluster
+     preserved failed and completed results, lineage, audit and tenant scope.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary decoder libraries on PYTHONPATH.
+     Verified synthetic user activation from QR, recovery and role denial.
+PASS OpenAPI equality and separate mode 0600 Phase 3 enrollment filename
+     with existing Phase 2 fixture and mocked Docker command. No overwrite.
+PASS docker compose config --quiet and up -d --build on a new project,
+     private temporary settings and loopback app port 18763. Migration
+     exited 0. Initial curl reset during startup, retry returned ready.
+     docker compose exec -T app alembic current reported 0004_inventory.
+     psql verified PostgreSQL 17.12, 21 row-secured tables and no superuser,
+     BYPASSRLS or artifact SELECT for aqil_web_local. Health ok, version
+     0.3.0-dev, operations disabled. Chromium verified Ready and all 26
+     roadmap labels. docker compose stop retained the isolated volume.
+Scope excludes live Phase 2 migration, cross-cluster recovery and live SSO.

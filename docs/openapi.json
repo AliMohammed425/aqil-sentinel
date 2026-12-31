@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AQIL Sentinel",
-    "description": "Phase 2 identity; no operational security actions.",
-    "version": "0.2.0-dev"
+    "description": "Phase 3 database; no operational security actions.",
+    "version": "0.3.0-dev"
   },
   "paths": {
     "/api/v1/identity/login": {
