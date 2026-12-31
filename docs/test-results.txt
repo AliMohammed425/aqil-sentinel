@@ -147,3 +147,30 @@ Scope excludes live Phase 2 migration, cross-cluster recovery and live SSO.
 PASS npm --prefix frontend run build, python -m pytest -q (27 passed,
 one Starlette/AnyIO deprecation warning) and python tests/browser_smoke.py.
 API and Chromium verified Phase 3 approval and Phase 4 lock.
+
+2026-12-31 | Phase 4 MCP gateway v0.4.0-dev | isolated WSL worktree
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI equality, frontend npm ci --no-audit --no-fund and npm run build.
+PASS python -m pytest -q | 48 passed, one Starlette/AnyIO deprecation warning.
+PASS python tests/postgres_identity.py | 29 identity and gateway tests
+     repeated on disposable PostgreSQL 17, one warning. Includes disabled
+     registration, role restrictions, pinning, rate limits, expiry, scope
+     removal, unknown tool denial, loopback TLS, redirect denial, schema
+     drift, malformed JSON, timeout and credential audience checks.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | migration and empty
+     downgrade, populated rollback refusal, all four scoped reads, evidence
+     redaction, logout revocation, tenant isolation, integrity and restore.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with the project root and test-only decoder libraries on PYTHONPATH.
+     Chromium exercised registration, enable, discover, local status, disable,
+     user creation, QR activation, logout and role checks.
+PASS docker compose config --quiet and up -d --build | temporary private
+     settings, no remote targets, new project, loopback port 18764. Initial
+     curl reset at startup, retry ready. PostgreSQL 17.12. alembic current
+     reported 0005_gateway at head. Registry and grants empty. Web login
+     could execute mcp_read but lacked direct artifact SELECT. Bundled
+     seccomp diagnostic returned ready. Chromium checked readiness, all
+     phase labels and unauthenticated registry denial. Phase 5 locked.
+     docker compose stop retained the isolated volume.
+OPEN No external MCP endpoint, vault agent or live SSO provider tested.
+     No live account migration. Owner review of protocol subset pending.

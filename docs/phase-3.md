@@ -58,4 +58,4 @@ See the [validation record](test-results.txt) for observed results. Run `python 
 - [x] Confirm reconnect persistence, append-only history and tenant isolation.
 - [x] Restore synthetic history in a second database and check lineage and audit records.
 - [x] Verify restricted login access and rejection of unexpected grants or disabled row security.
-- [x] Owner accepted Phase 3 at `31044b0`. Phase 4 and later remain locked.
+- [x] Owner accepted Phase 3 at `31044b0`. See the [register](approval.md) for later decisions.

@@ -26,6 +26,7 @@ services:
     build: .
     environment:
       IDENTITY_KEY: ${IDENTITY_KEY:?Set IDENTITY_KEY in .env}
+      MCP_TARGETS: ${MCP_TARGETS:-}
       AUTH_MODE: ${AUTH_MODE-local}
       GATEWAY_ISSUER: ${GATEWAY_ISSUER:-}
       GATEWAY_AUDIENCE: ${GATEWAY_AUDIENCE:-}

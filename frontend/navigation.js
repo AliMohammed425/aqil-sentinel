@@ -6,6 +6,7 @@ export const groups = {
   Identity: [
     ["Identity & Access", 2],
     ["Local Users", 2],
+    ["MCP Gateway", 4],
   ],
   Inventory: [
     ["Image Inventory", 8],
@@ -27,7 +28,6 @@ export const groups = {
   ],
   Administration: [
     ["Data & Evidence Storage", 3],
-    ["MCP Gateway", 4],
     ["Infrastructure Integrations", 5],
     ["Scanner Management", 9],
     ["AI Model Setup", 12],

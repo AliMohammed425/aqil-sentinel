@@ -45,6 +45,7 @@ def main():
                 "-m",
                 "pytest",
                 "tests/test_identity.py",
+                "tests/test_gateway.py",
                 "-q",
                 "--tb=short",
             ],

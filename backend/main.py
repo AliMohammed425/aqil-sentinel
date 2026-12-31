@@ -12,9 +12,9 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import federation, identity
+from backend import federation, gateway, identity
 
-VERSION = "0.3.0-dev"
+VERSION = "0.4.0-dev"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aqil")
 app = FastAPI(
@@ -22,7 +22,7 @@ app = FastAPI(
     redoc_url=None,
     title="AQIL Sentinel",
     version=VERSION,
-    description="Phase 3 database; no operational security actions.",
+    description="Phase 4 MCP gateway; no operational security actions.",
 )
 URL = os.getenv("DATABASE_URL", "")
 
@@ -30,6 +30,7 @@ app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
 app.include_router(identity.router)
+app.include_router(gateway.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -67,7 +68,7 @@ def health():
 
 @app.get("/api/v1/version")
 def version():
-    return {"version": VERSION, "phase": 3, "baseline": "2.5", "mode": "development"}
+    return {"version": VERSION, "phase": 4, "baseline": "2.5", "mode": "development"}
 
 
 @app.get("/api/v1/status")
@@ -77,7 +78,8 @@ def status():
         "phase_1": "approved",
         "phase_2": "approved",
         "phase_3": "approved",
-        "phase_4": "locked",
+        "phase_4": "development_authorized",
+        "phase_5": "locked",
         "operations_enabled": False,
         "auth_mode": identity.mode(),
         "database_configured": bool(URL),
@@ -104,7 +106,7 @@ def ready():
                 conn.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                != "0004_inventory"
+                != "0005_gateway"
             ):
                 return JSONResponse(status_code=503, content={"status": "not_ready", "database": "schema_mismatch"})
             if conn.dialect.name != "postgresql":
@@ -128,6 +130,10 @@ def ready():
                 text("SELECT row_security_active('public.local_accounts')")
             ):
                 raise RuntimeError("Inventory or identity isolation unavailable")
+            conn.execute(text("SELECT name FROM mcp_servers WHERE 1=0"))
+            conn.execute(text("SELECT digest FROM mcp_grants WHERE 1=0"))
+            if not conn.scalar(text("SELECT has_function_privilege('public.mcp_read(text)', 'EXECUTE')")):
+                raise RuntimeError("Gateway read function unavailable")
             identity.key("check")
             if identity.mode() != "local":
                 federation.config()

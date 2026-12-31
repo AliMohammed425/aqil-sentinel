@@ -9,6 +9,7 @@ RUN npm run build
 FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
+RUN apt-get update && apt-get install -y --no-install-recommends libseccomp2 && apt-get clean
 RUN pip install --no-cache-dir -r requirements.txt && useradd -u 10001 -m sentinel
 COPY backend backend
 COPY --from=ui /ui/out frontend/out

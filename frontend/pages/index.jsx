@@ -2,6 +2,7 @@ import Head from "next/head";
 import { useEffect, useRef, useState } from "react";
 import {
   LockKeyhole,
+  Plug,
   LayoutDashboard,
   UsersRound,
   ShieldCheck,
@@ -11,6 +12,7 @@ import {
   RefreshCw,
   Menu,
 } from "lucide-react";
+import Gateway from "../gateway";
 import Auth, { Brand } from "../auth";
 import Users from "../users";
 import { groups, phases } from "../navigation";
@@ -18,6 +20,7 @@ import { api } from "../api";
 
 const icons = {
   Overview: LayoutDashboard,
+  "MCP Gateway": Plug,
   "Development Roadmap": Map,
   "Identity & Access": ShieldCheck,
   "Local Users": UsersRound,
@@ -93,8 +96,8 @@ function Overview() {
         <a href="/openapi.json">OpenAPI contract</a>
       </div>
       <div className="notice">
-        Phase 3 is approved. Infrastructure and security
-        operations are locked.
+        Phase 4 MCP gateway development is in progress. Infrastructure and
+        security operations are locked.
       </div>
     </>
   );
@@ -192,6 +195,7 @@ export default function Home() {
                       : []),
                   ].map(([title, n]) => {
                     if (title === "Local Users" && !admin) return null;
+                    if (title === "MCP Gateway" && !me) return null;
                     const Icon = icons[title] || LockKeyhole;
                     return (
                       <button
@@ -210,7 +214,7 @@ export default function Home() {
           </aside>
           <main>
             <header>
-              <small>Development workspace / Phase 3</small>
+              <small>Development workspace / Phase 4</small>
               <div className="bar">
                 {me && (
                   <span>
@@ -236,7 +240,11 @@ export default function Home() {
                         {String(i).padStart(2, "0")} · {p}
                       </span>
                       <small>
-                        {i < 4 ? "Approved" : "Locked"}
+                        {i < 4
+                          ? "Approved"
+                          : i === 4
+                            ? "In development"
+                            : "Locked"}
                       </small>
                     </div>
                   ))}
@@ -262,6 +270,8 @@ export default function Home() {
                 ) : (
                   <button onClick={clear}>Sign in to view identity</button>
                 )
+              ) : name === "MCP Gateway" && me ? (
+                <Gateway me={me} onExpired={clear} />
               ) : phase === 2 && admin ? (
                 <Users
                   key={name}

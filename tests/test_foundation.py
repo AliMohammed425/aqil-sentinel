@@ -13,7 +13,7 @@ def test_health():
 
 
 def test_version():
-    assert client.get("/api/v1/version").json()["version"] == "0.3.0-dev"
+    assert client.get("/api/v1/version").json()["version"] == "0.4.0-dev"
 
 
 def test_gate():
@@ -23,7 +23,8 @@ def test_gate():
         and s["phase_1"] == "approved"
         and s["phase_2"] == "approved"
         and s["phase_3"] == "approved"
-        and s["phase_4"] == "locked"
+        and s["phase_4"] == "development_authorized"
+        and s["phase_5"] == "locked"
         and not s["operations_enabled"]
     )
 

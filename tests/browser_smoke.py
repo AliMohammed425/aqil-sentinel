@@ -42,7 +42,7 @@ try:
         assert page.locator("#db").inner_text() == "Not configured"
         assert page.locator("#health").is_visible()
         page.get_by_role("button", name="Development Roadmap", exact=True).click()
-        expect(page.locator(".step small")).to_have_text(["Approved"] * 4 + ["Locked"] * 22)
+        expect(page.locator(".step small")).to_have_text(["Approved"] * 4 + ["In development"] + ["Locked"] * 21)
         page.get_by_role("button", name="Scan Center", exact=True).click()
         assert "intentionally locked" in page.locator("#content").inner_text()
         page.get_by_role("button", name="Overview", exact=True).click()

@@ -97,7 +97,7 @@ def seed(db):
     for i, outcome in enumerate(["failed", "completed", "completed"]):
         kwargs = {
             "artifact_id": source,
-            "scanner": "synthetic",
+            "scanner": "CIS-CAT" if i == 1 else "synthetic",
             "scanner_version": "1",
             "checkpoint": "baseline",
             "started_at": "2026-01-03 UTC",
@@ -106,7 +106,7 @@ def seed(db):
         job = insert("scan_jobs", **kwargs)
         with pytest.raises(errors.UniqueViolation), db.transaction():
             insert("scan_jobs", **kwargs)
-        insert(
+        result = insert(
             "scan_results",
             artifact_id=source,
             job_id=job,
@@ -116,6 +116,14 @@ def seed(db):
             failure_reason="fixture" if not i else None,
             evidence_id=evidence if i else None,
         )
+        if i == 2:
+            insert(
+                "findings",
+                result_id=result,
+                category="cve",
+                finding_ref="CVE-0000-0000",
+                raw_finding='{"private":"redact-me"}',
+            )
     insert(
         "audit_events",
         actor_ref="synthetic",
@@ -208,7 +216,56 @@ def exercise(cid, uri, password):
     user = client()
     assert user.post("login", json=credentials).status_code == 200
     assert user.get("users").status_code == 200
+    import json
+
+    with psycopg.connect(uri) as db:
+        db.execute(
+            "UPDATE local_accounts SET assets=%s WHERE username='person'",
+            (json.dumps([str(source)]),),
+        )
+    for name in ("inventory.get", "cat.list", "cve.list", "evidence.list"):
+        grant = user.post(
+            "https://localhost/api/v1/mcp/grants",
+            json={"artifact": str(source), "tool": name},
+        )
+        assert grant.status_code == 201, grant.status_code
+        headers = {
+            "Authorization": "Bearer " + grant.json()["token"],
+            "MCP-Protocol-Version": "2025-11-25",
+        }
+        message = {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {"name": name, "arguments": {}},
+        }
+        reply = user.post("https://localhost/api/v1/mcp", headers=headers, json=message)
+        assert reply.status_code == 200, reply.status_code
+        result = reply.json()["result"]
+        assert not result["isError"]
+        if name == "cat.list":
+            assert json.loads(result["content"][0]["text"])[0]["outcome"] == "completed"
+        if name == "cve.list":
+            assert "CVE-0000-0000" in result["content"][0]["text"]
+            assert "redact-me" not in result["content"][0]["text"]
+        if name == "inventory.get":
+            assert json.loads(result["content"][0]["text"])["artifact_id"] == str(
+                source
+            )
+        if name == "evidence.list":
+            assert "object_ref" not in result["content"][0]["text"]
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(RuntimeError, match="Revoke MCP sessions"):
+        command.downgrade(cfg, "0004_inventory")
+    os.environ["DATABASE_URL"] = web_url
     assert user.post("logout").status_code == 200
+    assert (
+        user.post(
+            "https://localhost/api/v1/mcp", headers=headers, json=message
+        ).status_code
+        == 401
+    )
+    print("PASS scoped MCP tools, evidence redaction and logout revocation")
     print(
         "PASS migration, empty rollback, reconnect, immutability, tenant and artifact isolation, service grants"
     )

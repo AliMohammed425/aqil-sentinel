@@ -91,6 +91,18 @@ def run():
                 field("Password", credentials["password"])
                 field("Authenticator code", credentials["code"])
                 click("Sign in")
+                click("MCP Gateway")
+                field("Server name", "local-test")
+                click("Register disabled")
+                click("Enable")
+                click("Discover tools")
+                page.get_by_text(
+                    "local-test · Discovered: status", exact=True
+                ).wait_for()
+                click("Check status")
+                page.get_by_text("local-test · ready", exact=True).wait_for()
+                click("Disable")
+                page.get_by_role("button", name="Enable", exact=True).wait_for()
                 click("Local Users")
                 click("Create user")
                 field("Username", "sample-viewer")
