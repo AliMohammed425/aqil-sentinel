@@ -1,6 +1,6 @@
 # Phase 4 · MCP gateway · 0.4.0-dev
 
-The owner approved Phase 3 and authorized Phase 4 development on 2026-12-31. Design v2.5 sections 17, 22 and 25 require a registry, approved transports, tool discovery, access controls and scoped reads. Acceptance is pending. Phase 5 and later remain locked.
+The owner approved Phase 3 and authorized Phase 4 development on 2026-12-31. Design v2.5 sections 17, 22 and 25 require a registry, approved transports, tool discovery, access controls and scoped reads. Phase 4 was accepted on 2026-12-31. See the [approval register](approval.md) for later phases.
 
 ## Release notes and local setup
 
@@ -51,4 +51,4 @@ After building the frontend, run `python -m pytest -q`, `python tests/postgres_i
 - [x] Reject unapproved destinations, role violations, privileged tools, schema drift, argument changes, timeouts, unexpected output and invalid token audiences.
 - [x] Check TLS certificate name and redirect rejection using loopback-only synthetic TLS.
 - [x] Verify signed event records and asset-scoped reads without a direct web role inventory grant.
-- [ ] Owner review of the protocol subset and Phase 4 acceptance. No later phase authorized.
+- [x] Owner accepted the restricted Phase 4 implementation at `0136cbb`.

@@ -23,8 +23,9 @@ def test_gate():
         and s["phase_1"] == "approved"
         and s["phase_2"] == "approved"
         and s["phase_3"] == "approved"
-        and s["phase_4"] == "development_authorized"
-        and s["phase_5"] == "locked"
+        and s["phase_4"] == "approved"
+        and s["phase_5"] == "development_authorized"
+        and s["phase_6"] == "locked"
         and not s["operations_enabled"]
     )
 

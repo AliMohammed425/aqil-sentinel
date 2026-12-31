@@ -1,6 +1,6 @@
 # AQIL Sentinel · Phase 4 MCP gateway
 
-Local development only. Phases 0–3 are approved. Phase 4 is under review and phases 5–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and status diagnostics. No scans, builds, releases, deployments or inventory changes. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
+Local development only. Phases 0–4 are approved. Phase 5 development is authorized. Phases 6–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and status diagnostics. No scans, builds, releases, deployments or inventory changes. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
 
 ## Start in WSL 2
 

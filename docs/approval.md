@@ -6,12 +6,13 @@
 | 1 | v0.1.0 | Approved by product owner 2026-12-31 (reviewed commit `d761103`) |
 | 2 | v0.2.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `379e797`) |
 | 3 | v0.3.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `31044b0`) |
-| 4 | v0.4.0-dev | Development authorized on 2026-12-31. Acceptance pending |
-| 5–25 | — | Locked |
+| 4 | v0.4.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `0136cbb`) |
+| 5 | v0.5.0-dev | Development authorized 2026-12-31. Acceptance pending |
+| 6–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
-## Phase 4 review
+## Phase 4 acceptance
 
-The [MCP gateway](phase-4.md) offers a disabled-by-default registry, diagnostic discovery and four scoped read tools. Privileged calls remain blocked. Review the protocol subset and [validation evidence](test-results.txt) before acceptance. No external server, credential transfer or production rollout is authorized.
+The [MCP gateway](phase-4.md) offers a disabled-by-default registry, diagnostic discovery and four scoped read tools. Privileged calls remain blocked. See [validation evidence](test-results.txt) for the tested protocol subset. No external server, credential transfer or production rollout is authorized.
 
 ## Phase 3 acceptance
 

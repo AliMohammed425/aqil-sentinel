@@ -96,7 +96,7 @@ function Overview() {
         <a href="/openapi.json">OpenAPI contract</a>
       </div>
       <div className="notice">
-        Phase 4 MCP gateway development is in progress. Infrastructure and
+        Phase 4 is approved. Infrastructure and
         security operations are locked.
       </div>
     </>
@@ -240,9 +240,9 @@ export default function Home() {
                         {String(i).padStart(2, "0")} · {p}
                       </span>
                       <small>
-                        {i < 4
+                        {i < 5
                           ? "Approved"
-                          : i === 4
+                          : i === 5
                             ? "In development"
                             : "Locked"}
                       </small>
