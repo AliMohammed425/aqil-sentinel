@@ -75,7 +75,8 @@ def status():
     return {
         "phase_0": "approved",
         "phase_1": "approved",
-        "phase_2": "development_authorized",
+        "phase_2": "approved",
+        "phase_3": "locked",
         "operations_enabled": False,
         "auth_mode": identity.mode(),
         "database_configured": bool(URL),

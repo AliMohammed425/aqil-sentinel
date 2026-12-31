@@ -4,10 +4,10 @@
 |---|---|---|
 | 0 | Design v2.5 | Approved by user 2026-12-30 |
 | 1 | v0.1.0 | Approved by product owner 2026-12-31 (reviewed commit `d761103`) |
-| 2 | v0.2.0-dev | Development authorized 2026-12-31. Acceptance pending |
+| 2 | v0.2.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `379e797`) |
 | 3–25 | — | Locked |
 
-## Phase 2 review
+## Phase 2 acceptance
 
 The owner selected reuse of the React and Next.js implementation with local user creation. See [requirements, security review, checklist and rollback](phase-2.md) and [validation evidence](test-results.txt). Live gateway testing remains open. No release or deployment authorized.
 

@@ -98,3 +98,9 @@ PASS docker compose config --quiet and up -d --build with isolated project
      refusal. docker compose stop retained the review volume.
 OPEN Live provider integration, production key management, external audit
      retention and owner acceptance. No production accounts or deployment.
+
+2026-12-31 | Product owner accepted Phase 2 at 379e797.
+PASS npm --prefix frontend run build, python -m pytest -q (27 passed,
+one Starlette/AnyIO deprecation warning), python tests/browser_smoke.py.
+API and Chromium confirmed Phase 2 approved and Phase 3 locked.
+Live gateway validation and production readiness remain open.

@@ -93,7 +93,7 @@ function Overview() {
         <a href="/openapi.json">OpenAPI contract</a>
       </div>
       <div className="notice">
-        Phase 2 is under review. Infrastructure and security operations are
+        Phase 2 is approved. Infrastructure and security operations are
         locked.
       </div>
     </>
@@ -236,11 +236,7 @@ export default function Home() {
                         {String(i).padStart(2, "0")} · {p}
                       </span>
                       <small>
-                        {i < 2
-                          ? "Approved"
-                          : i === 2
-                            ? "Under review"
-                            : "Locked"}
+                        {i < 3 ? "Approved" : "Locked"}
                       </small>
                     </div>
                   ))}

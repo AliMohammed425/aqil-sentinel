@@ -44,10 +44,10 @@ A dedicated Bearer service credential can only provision via the SCIM subset at 
 - [x] Negative permission and authentication tests passed. Synthetic signed gateway exchange and SCIM deactivation verified.
 - [x] React and Next.js selected. Dashboard sign-in and user management implemented.
 - [ ] Verify approved gateway configuration and actual provider lifecycle before enterprise use.
-- [ ] Owner acceptance of Phase 2. No later phase authorized.
+- [x] Owner accepted Phase 2 on 2026-12-31. No later phase authorized.
 
 ## Release notes · 2026-12-31
 
 Adapted the local Phase 2 implementation at 0f9b622 to the approved Phase 1 branch at 18a1496. Its previous checkout's acceptance record does not apply. This build adds the identity schema, scoped role checks, local enrollment and administration, gateway exchange and React static dashboard. Bootstrap now checks for existing accounts inside its transaction and serializes PostgreSQL provisioning. The build context excludes local data. Dashboard refreshes discard superseded responses and reject misleading readiness errors.
 
-See [observed test results](test-results.txt). Live gateway configuration and owner acceptance are pending.
+See [observed test results](test-results.txt). Live gateway configuration and provider validation remain pending.

@@ -21,7 +21,8 @@ def test_gate():
     assert (
         s["phase_0"] == "approved"
         and s["phase_1"] == "approved"
-        and s["phase_2"] == "development_authorized"
+        and s["phase_2"] == "approved"
+        and s["phase_3"] == "locked"
         and not s["operations_enabled"]
     )
 
