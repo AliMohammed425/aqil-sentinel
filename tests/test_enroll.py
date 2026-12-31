@@ -22,7 +22,7 @@ def test_local_enrollment(tmp_path, monkeypatch):
     provision(engine, hashes, deadline)
     with pytest.raises(ValueError, match="empty account table"):
         provision(engine, hashes, deadline)
-    name = "aqil-operator"
+    name = "aqil-oper"
     with pytest.raises(ValueError):
         verify(engine, name, tokens["aqil-admin"])
     digest = verify(engine, name, tokens[name])

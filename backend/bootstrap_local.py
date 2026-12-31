@@ -11,7 +11,7 @@ from backend.enroll import HASH, USERS
 
 
 def main():
-    path = Path.home() / ".aqil-enrollment.txt"
+    path = Path.home() / ".aqil-phase2-enrollment.txt"
     tokens = {name: secrets.token_urlsafe(24) for name in USERS}
     deadline = int(time.time()) + 86400
     hashes = {name: HASH.hash(token) for name, token in tokens.items()}

@@ -15,7 +15,7 @@ from sqlalchemy import create_engine, text
 from backend.security import audit, seal
 from backend.security import digest as fingerprint
 
-USERS = {"aqil-admin": "Admin", "aqil-auditor": "Auditor", "aqil-operator": "Analyst"}
+USERS = {"aqil-admin": "Admin", "aqil-audit": "Auditor", "aqil-oper": "Analyst"}
 HASH = PasswordHasher()
 
 
