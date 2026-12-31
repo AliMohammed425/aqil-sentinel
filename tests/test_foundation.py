@@ -28,8 +28,9 @@ def test_gate():
         and s["phase_6"] == "approved"
         and s["live_cloud_validation"] == "deferred"
         and s["phase_7"] == "approved"
-        and s["phase_8"] == "development_authorized"
-        and s["phase_9"] == "locked"
+        and s["phase_8"] == "approved"
+        and s["phase_9"] == "development_authorized"
+        and s["phase_10"] == "locked"
         and not s["operations_enabled"]
     )
 

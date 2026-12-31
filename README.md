@@ -1,6 +1,6 @@
 # AQIL Sentinel · Phase 8 image inventory
 
-Local development only. Phases 0–7 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. [Phase 8](docs/phase-8.md) adds read-only image inventory and awaits acceptance. Phases 9–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
+Local development only. Phases 0–8 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. [Phase 8](docs/phase-8.md) adds read-only image inventory. Phase 9 development is authorized. Phases 10–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
 
 ## Start in WSL 2
 
