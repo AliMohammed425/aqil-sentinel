@@ -109,15 +109,35 @@ def run():
                 field("Username", "sample-viewer")
                 field("One-time password", token)
                 click("Continue")
+                page.set_viewport_size({"width": 360, "height": 780})
+                qr = page.get_by_role("img", name="Authenticator setup QR code")
+                qr.wait_for()
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.locator("summary").click()
                 secret = page.locator("code").inner_text()
+                otp = pyotp.TOTP(secret)
+                if os.getenv("AQIL_TEST_QR") == "1":
+                    from io import BytesIO
+                    from PIL import Image
+                    import zxingcpp
+
+                    result = zxingcpp.read_barcode(Image.open(BytesIO(qr.screenshot())))
+                    assert result is not None
+                    otp = pyotp.parse_uri(result.text)
+                    assert isinstance(otp, pyotp.TOTP)
+                    assert otp.issuer == "AQIL Sentinel" and otp.name == "sample-viewer"
+                    assert secrets.compare_digest(otp.secret, secret)
+                    assert otp.digits == 6 and otp.interval == 30
+                page.set_viewport_size({"width": 1280, "height": 900})
                 password = secrets.token_urlsafe(24)
                 field("New password · 15 characters minimum", password)
                 field("Confirm password", password)
                 if time.time() % 30 > 28:
                     time.sleep(31 - time.time() % 30)
-                field("Authenticator code", pyotp.TOTP(secret).now())
+                field("Authenticator code", otp.now())
                 click("Activate account")
                 page.get_by_text("Save recovery token", exact=True).wait_for()
+                assert qr.count() == 0
                 recovery = page.locator("code").inner_text()
                 click("I saved my token")
                 click("Use recovery token")

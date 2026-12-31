@@ -270,6 +270,17 @@ input::placeholder {
   display: grid;
   justify-items: center;
 }
+.mfa-qr {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 16px auto;
+}
+.auth summary {
+  color: #aab5ff;
+  cursor: pointer;
+  margin-bottom: 14px;
+}
 code {
   display: block;
   padding: 12px;

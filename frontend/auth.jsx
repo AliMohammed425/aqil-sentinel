@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import {
   ShieldCheck,
@@ -218,7 +219,7 @@ export default function Auth({ mode, enter, overview }) {
                     login: "Use your local account to access the workspace.",
                     start: "Enter the one-time password issued by your admin.",
                     finish:
-                      "Add this setup key to your authenticator, then enter its current code.",
+                      "Scan the QR code with your authenticator app, then enter the six-digit code.",
                     done: "Keep this private. It can replace one authenticator code. Wait for a new code before signing in.",
                   }[step]
                 }
@@ -251,7 +252,21 @@ export default function Auth({ mode, enter, overview }) {
                   {step === "login" && <Password />}
                   {step === "finish" && (
                     <>
-                      <code>{data.secret}</code>
+                      <QRCodeSVG
+                        className="mfa-qr"
+                        role="img"
+                        aria-label="Authenticator setup QR code"
+                        size={224}
+                        marginSize={4}
+                        level="M"
+                        value={`otpauth://totp/AQIL%20Sentinel:${encodeURIComponent(data.username)}?secret=${encodeURIComponent(data.secret)}&issuer=AQIL%20Sentinel&algorithm=SHA1&digits=6&period=30`}
+                      />
+                      <details>
+                        <summary>
+                          Can’t scan? Enter the setup key manually
+                        </summary>
+                        <code>{data.secret}</code>
+                      </details>
                       <Field
                         label="New password · 15 characters minimum"
                         type="password"

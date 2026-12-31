@@ -104,3 +104,13 @@ PASS npm --prefix frontend run build, python -m pytest -q (27 passed,
 one Starlette/AnyIO deprecation warning), python tests/browser_smoke.py.
 API and Chromium confirmed Phase 2 approved and Phase 3 locked.
 Live gateway validation and production readiness remain open.
+
+2026-12-31 | Phase 2 MFA QR enrollment
+PASS npm --prefix frontend run build and python tests/browser_smoke.py.
+PASS AQIL_TEST_QR=1 python tests/browser_identity.py with project root,
+Pillow and zxing-cpp on PYTHONPATH. Decoded the synthetic QR at 360px,
+matched issuer, username and manual key, activated with the decoded TOTP
+and verified removal of the QR after activation.
+PASS python -m pytest -q (27 passed, one Starlette/AnyIO warning).
+PASS docker compose up -d --no-deps --build app. Ready after startup
+retries. QR bundle present and all three pending enrollments still valid.
