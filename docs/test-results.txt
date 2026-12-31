@@ -298,3 +298,9 @@ PASS frontend build, python -m pytest -q tests/test_foundation.py and python tes
 - npm run build and Prettier checks passed. Ruff passed on tests/browser_report.py.
 - python tests/browser_smoke.py and AQIL_TEST_QR=1 PYTHONPATH=. python tests/browser_identity.py passed in Chromium with the test QR dependencies on the import path. The synthetic report checks verified baseline and follow-up comparison, metadata mismatch denial, invalid follow-up suppression, missing rules, duplicates, overrides, filtering, pagination, file digest, unsigned JSON download and no report upload observed.
 - python -m pytest -q passed 146 tests with one Starlette/AnyIO deprecation warning. No backend or database changes. No live scanner, licensed benchmark or native vendor sample validation.
+
+2026-12-31 Phase 10 expected-rule checklist and local evidence
+- npm run build, Prettier checks on the three viewer files and Ruff on tests/browser_report.py passed.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 python tests/browser_identity.py passed using Chromium and the local QR test dependencies. Verified omissions across both reports, template digests, mismatched version and report rejection, duplicate IDs, invalid hashes, file replacement, separate manual review status, reset on XML replacement and export without evidence bytes or filenames. No report uploads observed.
+- First backend run had one fixture login 401 before the adapter role assertions and 145 passes. Possible TOTP rollover. Added a test-only timing guard. The individual test passed three consecutive runs. Final python -m pytest -q passed 146 tests. python tests/postgres_identity.py separately passed 127 overlapping tests. Both emitted one Starlette/AnyIO deprecation warning. Chromium identity and checklist checks passed again after the fixture change.
+- No live scans, native vendor report validation or licensed benchmark claims. No production authentication or schema changes.

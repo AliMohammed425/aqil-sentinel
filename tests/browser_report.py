@@ -75,6 +75,72 @@ def review(page):
     result = json.loads(event.value.path().read_text())
     assert result["first"]["sha256"] == hashlib.sha256(baseline.encode()).hexdigest()
     assert not result["verified"] and len(result["comparison"]["rows"]) == 3
+    with page.expect_download() as template:
+        panel.get_by_text("Download blank checklist").click()
+    data = json.loads(template.value.path().read_bytes())
+    assert data["baselineSha256"] == result["first"]["sha256"]
+    assert data["followUpSha256"] == result["last"]["sha256"]
+    evidence = b"local-only-fixture-evidence"
+    data["rules"] = [
+        {
+            "id": "example-one",
+            "kind": "manual",
+            "baseline": hashlib.sha256(evidence).hexdigest(),
+            "followUp": "0" * 64,
+        },
+        {"id": "absent", "kind": "automated"},
+    ]
+
+    def checklist(contents):
+        panel.get_by_label("Checklist JSON").set_input_files(
+            {
+                "name": "demo.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(contents).encode(),
+            }
+        )
+
+    download = panel.get_by_text("Download local review")
+    for change, message in [
+        ({"version": "wrong"}, "version"),
+        ({"baselineSha256": "0" * 64}, "digests"),
+        ({"rules": data["rules"] * 2}, "duplicate"),
+        ({"rules": [{"id": "m", "kind": "manual", "baseline": "bad"}]}, "SHA-256"),
+    ]:
+        checklist(data | change)
+        expect(panel.get_by_role("alert")).to_contain_text(message)
+        expect(download).to_be_disabled()
+    checklist(data)
+    expect(panel.get_by_text("Baseline · 1 missing · 2 require review")).to_be_visible()
+    expect(panel.get_by_text("file missing", exact=True)).to_have_count(2)
+
+    def attach(content):
+        panel.get_by_label("Evidence files").set_input_files(
+            {"name": "private-name.txt", "mimeType": "text/plain", "buffer": content}
+        )
+
+    attach(evidence)
+    expect(panel.get_by_text("digest matched", exact=True)).to_have_count(1)
+    with page.expect_download() as reviewed:
+        download.click()
+    raw = reviewed.value.path().read_bytes()
+    assert evidence not in raw and b"private-name.txt" not in raw
+    summary = json.loads(raw)["coverage"]
+    assert summary["baseline"]["rules"][0]["review"] is True
+    assert summary["baseline"]["rules"][0]["evidence"] == "digest matched"
+    assert summary["followUp"]["rules"][0]["evidence"] == "file missing"
+    assert summary["followUp"]["rules"][1]["status"] == "missing"
+    attach(evidence + b"changed")
+    expect(panel.get_by_text("file missing", exact=True)).to_have_count(2)
+    panel.get_by_text("Clear checklist").click()
+    expect(panel.get_by_label("Evidence files")).to_have_count(0)
+    expect(download).to_be_enabled()
+    checklist(data)
+    expect(panel.get_by_label("Evidence files")).to_be_visible()
+    choose("Follow-up", later)
+    expect(panel.get_by_label("Evidence files")).to_have_count(0)
+    expect(panel.get_by_text("3 matching rows")).to_be_visible()
+    print("PASS local expected-rule coverage, digest binding and evidence isolation")
     panel.get_by_text("Clear local files").click()
     expect(panel.locator("tbody")).to_have_count(0)
     choose(

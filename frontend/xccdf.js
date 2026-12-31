@@ -106,11 +106,8 @@ export async function readReport(file) {
   for (const row of rows) counts.set(row.id, (counts.get(row.id) || 0) + 1);
   for (const row of rows)
     if (counts.get(row.id) > 1) row.status = "multiple instances";
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
   return {
-    sha256: Array.from(new Uint8Array(hash), (n) =>
-      n.toString(16).padStart(2, "0"),
-    ).join(""),
+    sha256: await sha256(bytes),
     benchmark,
     version: version || declared,
     profile,
@@ -140,4 +137,11 @@ export function compareReports(first, last) {
       rows.push({ id, previous, current });
   }
   return { blocked: null, rows };
+}
+
+export async function sha256(bytes) {
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
 }

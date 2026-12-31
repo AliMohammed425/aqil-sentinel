@@ -119,4 +119,5 @@ The owner removed intermediate development pauses on 2026-12-31. Phases 10–25 
 ### Phase 10 local review progress
 
 - [x] Compare compatible synthetic XCCDF results and block mismatched metadata in Chromium.
+- [x] Detect expected rules absent from both reports and match local evidence digests while preserving manual review.
 - [ ] Validate authorized native samples and manual evidence against applicable licensed profiles. See [viewer scope](phase-10.md).

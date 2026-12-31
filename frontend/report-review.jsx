@@ -1,3 +1,4 @@
+import Coverage, { coverage } from "./coverage";
 import { useMemo, useRef, useState } from "react";
 import { compareReports, readReport } from "./xccdf";
 
@@ -59,13 +60,13 @@ function Metadata({ label, report }) {
     </div>
   );
 }
-function save(data) {
+function save(data, filename = "xccdf-local-review.json") {
   const url = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "xccdf-local-review.json";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -73,6 +74,16 @@ export default function ReportReview() {
   const [first, setFirst] = useState(null),
     [last, setLast] = useState(null);
   const active = useRef(0);
+  const revision = useRef(0);
+  const [checks, update] = useState(null);
+  const [checking, hold] = useState(false);
+  function invalidate() {
+    revision.current++;
+    update(null);
+    hold(false);
+  }
+  const current = revision.current;
+
   const [pending, block] = useState(false);
   const [offset, move] = useState(0),
     [query, filter] = useState(""),
@@ -98,7 +109,10 @@ export default function ReportReview() {
       <div key={generation} className="grid">
         <FilePicker
           label="Baseline XML"
-          onSelect={() => filter("")}
+          onSelect={() => {
+            invalidate();
+            filter("");
+          }}
           onRead={(r) => {
             if (generation !== active.current) return;
             move(0);
@@ -107,7 +121,11 @@ export default function ReportReview() {
         />
         <FilePicker
           label="Follow-up XML"
-          onSelect={block}
+          onSelect={(loading) => {
+            filter("");
+            invalidate();
+            block(loading);
+          }}
           onRead={(r) => {
             if (generation !== active.current) return;
             if (r) block(false);
@@ -128,6 +146,18 @@ export default function ReportReview() {
               ? "Changes and all follow-up results other than pass. Missing rows are unresolved."
               : "Reported rule outcomes. Manual checks and overrides require separate evidence."}
           </p>
+          <Coverage
+            key={current}
+            first={first}
+            last={last}
+            save={save}
+            result={checks}
+            onChange={(list, hashes, loading) => {
+              if (current !== revision.current) return;
+              hold(loading);
+              update(coverage(list, first, last, new Set(hashes)));
+            }}
+          />
           <div className="bar">
             <label>
               Filter rules
@@ -141,10 +171,12 @@ export default function ReportReview() {
               />
             </label>
             <button
+              disabled={checking}
               onClick={() =>
                 save({
                   format: "local-xccdf-review-v1",
                   verified: false,
+                  coverage: checks,
                   first,
                   last,
                   comparison,
@@ -193,6 +225,7 @@ export default function ReportReview() {
       <button
         onClick={() => {
           reset(++active.current);
+          invalidate();
           block(false);
           setFirst(null);
           setLast(null);
