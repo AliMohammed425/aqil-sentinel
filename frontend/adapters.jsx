@@ -21,8 +21,22 @@ export default function Adapters({ onExpired }) {
   const [busy, wait] = useState(false);
   const [retry, save] = useState(null);
   const [last, show] = useState(null);
-  async function request(job) {
-    const response = await fetch("/api/v1/adapters" + (job ? "/checks" : ""), {
+  const [cloud, setCloud] = useState(null);
+  async function checkCloud() {
+    wait(true);
+    fail("");
+    setCloud(null);
+    try {
+      const result = await request({}, "/cloud/checks");
+      if (result) setCloud(result.services);
+    } catch (e) {
+      fail(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  async function request(job, path = job ? "/checks" : "") {
+    const response = await fetch("/api/v1/adapters" + path, {
       method: job ? "POST" : "GET",
       cache: "no-store",
       headers: { "X-AQIL": "1", "Content-Type": "application/json" },
@@ -81,7 +95,7 @@ export default function Adapters({ onExpired }) {
   return (
     <>
       <div className="bar">
-        <p>Provider adapter framework · Phase 5</p>
+        <p>Public cloud inventory · Phase 6</p>
         <button onClick={refresh} disabled={busy}>
           <RefreshCw />
           Refresh
@@ -94,6 +108,55 @@ export default function Adapters({ onExpired }) {
       {error && <p role="alert">{error}</p>}
       {info && (
         <>
+          <article className="card">
+            <h2>Public cloud adapters</h2>
+            <p>
+              Test VM and container image discovery with local samples. Live
+              inventory has not been verified.
+            </p>
+            <button className="primary" disabled={busy} onClick={checkCloud}>
+              <Play /> Run cloud fixture checks
+            </button>
+            {cloud && (
+              <>
+                <p role="status">
+                  {cloud.filter((row) => row.passed).length} of {cloud.length}{" "}
+                  fixture checks passed
+                </p>
+                <div className="table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Provider</th>
+                        <th>Service</th>
+                        <th>Image type</th>
+                        <th>Fixture result</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {cloud.map((row) => (
+                        <tr key={row.provider + row.kind}>
+                          <td>
+                            {
+                              {
+                                aws: "AWS",
+                                azure: "Azure",
+                                gcp: "GCP",
+                                oci: "Oracle Cloud",
+                              }[row.provider]
+                            }
+                          </td>
+                          <td>{row.service}</td>
+                          <td>{row.kind.toUpperCase()}</td>
+                          <td>{row.passed ? "Passed" : "Failed"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </article>
           <article className="card">
             <h2>Mock adapter · Contract {info.revision}</h2>
             <div className="bar">

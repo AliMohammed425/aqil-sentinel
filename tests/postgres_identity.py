@@ -47,6 +47,7 @@ def main():
                 "tests/test_identity.py",
                 "tests/test_gateway.py",
                 "tests/test_adapters.py",
+                "tests/test_cloud.py",
                 "-q",
                 "--tb=short",
             ],

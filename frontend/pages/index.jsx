@@ -219,7 +219,7 @@ export default function Home() {
           </aside>
           <main>
             <header>
-              <small>Development workspace / Phase 5</small>
+              <small>Development workspace / Phase 6</small>
               <div className="bar">
                 {me && (
                   <span>

@@ -11,6 +11,10 @@
 | 6 | v0.6.0-dev | Development authorized 2026-12-31. Acceptance pending |
 | 7–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
+## Phase 6 development
+
+The [public cloud bindings](phase-6.md) provide local contract checks for AWS, Azure, GCP and Oracle Cloud. See [test results](test-results.txt). No live provider has been accepted. Phase 7 awaits Phase 6 acceptance.
+
 ## Phase 5 acceptance
 
 See [contract scope, security review and rollback](phase-5.md) and [test results](test-results.txt). No live providers are connected.

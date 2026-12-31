@@ -9,6 +9,8 @@ from backend import identity as iam
 from backend.access import PERMISSIONS, Role
 from backend.security import audit
 
+from .cloud import SERVICES
+from .cloud_fixtures import exercise
 from .contracts import Denied, DiscoveryFailed, Operation
 from .synthetic import SPEC, Scenario, check
 
@@ -139,3 +141,42 @@ def run_check(body: CheckRequest, request: Request, store: iam.Store):
         if saved["scenario"] != body.scenario:
             raise HTTPException(409)
         return public(saved)
+
+
+class EmptyCheck(iam.Body):
+    pass
+
+
+@router.post("/cloud/checks")
+def cloud_checks(body: EmptyCheck, request: Request, store: iam.Store):
+    """Exercise all eight offline bindings. No configurable network or credential input."""
+    with store.begin() as db:
+        who = principal(db, request)
+        if not iam.rate(db, "cloud-fixture:" + who["actor"], 10, 60):
+            raise HTTPException(429)
+        services = []
+        for service in SERVICES:
+            try:
+                passed = exercise(service)
+            except (DiscoveryFailed, Denied):
+                passed = False
+            services.append(
+                {
+                    "provider": service.provider,
+                    "service": service.label,
+                    "kind": service.kind,
+                    "passed": passed,
+                }
+            )
+            audit(
+                db,
+                who["actor"],
+                "adapter.fixture." + ("passed" if passed else "failed"),
+                service.provider + "." + service.kind,
+            )
+        return {
+            "synthetic": True,
+            "inventory_refreshed": False,
+            "live_connections": False,
+            "services": services,
+        }

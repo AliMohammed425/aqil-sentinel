@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AQIL Sentinel",
-    "description": "Phase 5 provider adapter framework; no operational security actions.",
-    "version": "0.5.0-dev"
+    "description": "Phase 6 read-only public cloud adapters; no operational security actions.",
+    "version": "0.6.0-dev"
   },
   "paths": {
     "/api/v1/identity/login": {
@@ -769,6 +769,46 @@
         }
       }
     },
+    "/api/v1/adapters/cloud/checks": {
+      "post": {
+        "tags": [
+          "Synthetic adapter checks"
+        ],
+        "summary": "Cloud Checks",
+        "description": "Exercise all eight offline bindings. No configurable network or credential input.",
+        "operationId": "cloud_checks_api_v1_adapters_cloud_checks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyCheck"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -926,6 +966,12 @@
           "code"
         ],
         "title": "CompleteEnrollment"
+      },
+      "EmptyCheck": {
+        "properties": {},
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EmptyCheck"
       },
       "Exchange": {
         "properties": {

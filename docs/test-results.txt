@@ -207,3 +207,30 @@ existing user database migration or production deployment.
 
 2026-12-31 | Owner accepted Phase 5 at 85ef45b.
 PASS npm --prefix frontend run build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 6 authorized and Phase 7 locked.
+
+2026-12-31 | Phase 6 public cloud adapters v0.6.0-dev | WSL 2
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI equality, frontend npm ci --no-audit --no-fund, npm run build,
+     Prettier on adapters.jsx and Ruff on backend/adapters and test_cloud.py.
+PASS python -m pytest -q tests/test_cloud.py | 22 offline cases passed.
+     Eight service fixtures, scope mismatches, privilege denial, paging,
+     timeout and expiry, invalid input, role restrictions, audit and limits.
+PASS python -m pytest -q | 91 passed including the 22 cases above.
+PASS python tests/postgres_identity.py | 72 repeated tests on PostgreSQL 17.
+     Each pytest run reported one existing Starlette/AnyIO warning.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | all eight fixture
+     checks under restricted web role, no artifact additions, history,
+     isolation, rollback refusal, scoped MCP reads and dump/restore passed.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary test-only QR decoder on PYTHONPATH.
+     Chromium verified eight fixture rows and existing Phase 5 scenarios,
+     role checks, MCP, enrollment, QR activation, logout and phase gates.
+PASS docker compose config --quiet and up -d --build on isolated loopback
+     port 18766. Initial reset during startup, ready on retry. PostgreSQL
+     17.12, unchanged head 0006_adapter_checks. No direct inventory SELECT.
+     Chromium verified anonymous denial for both adapter routes, Ready and
+     all 26 roadmap labels. Phase 7 locked. docker compose stop retained
+     the isolated volume.
+OPEN All provider tests used local SDK-shaped fixtures. Live AWS, Azure,
+     GCP and Oracle Cloud SDK clients, broker and per-provider inventory
+     acceptance remain unverified. No live accounts, credentials or data used.

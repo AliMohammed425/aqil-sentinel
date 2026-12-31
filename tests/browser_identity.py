@@ -92,6 +92,9 @@ def run():
                 field("Authenticator code", credentials["code"])
                 click("Sign in")
                 click("Infrastructure Integrations")
+                click("Run cloud fixture checks")
+                page.get_by_text("8 of 8 fixture checks passed").wait_for()
+                assert page.locator("tbody tr").count() == 8
                 click("Run mock check")
                 page.get_by_text("Discovery succeeded · 2 synthetic items").wait_for()
                 page.get_by_label("Discovery scenario").select_option("empty")

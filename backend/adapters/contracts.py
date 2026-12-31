@@ -105,7 +105,13 @@ class DiscoveryFailed(Exception):
 
 
 class Registry:
-    def __init__(self, adapters: Iterable[ProviderAdapter]):
+    def __init__(
+        self,
+        adapters: Iterable[ProviderAdapter],
+        *,
+        approved_connection: Connection | None = None,
+    ):
+        self._approved_connection = approved_connection
         self._entries = {}
         for adapter in adapters:
             spec = Capabilities.model_validate(adapter.capabilities)
@@ -126,7 +132,7 @@ class Registry:
         spec = self.describe(job.scope.provider)
         adapter = self._entries[spec.provider][1]
         if (
-            not spec.synthetic
+            (not spec.synthetic and self._approved_connection != connection)
             or spec != adapter.capabilities
             or not connection.enabled
             or job.scope != connection.scope
