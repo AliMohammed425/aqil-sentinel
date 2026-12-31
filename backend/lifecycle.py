@@ -13,6 +13,7 @@ from .assessment import (
     route,
     triage,
 )
+from .recipes import recipe
 
 PROVIDERS = ("AWS", "Azure", "GCP", "OCI")
 PRODUCTS = ("MySQL", "Oracle", "SQL Server", "PostgreSQL", "Application")
@@ -153,6 +154,8 @@ def assess(options):
         "parameters": options,
         "policy": "offline-v1",
     }
+    if "test_case" in options:
+        plan["recipe"] = recipe(options)
     models = {
         "demo-local": {"kind": "local", "evaluated": True},
         "demo-cloud": {

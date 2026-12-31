@@ -1092,6 +1092,93 @@
         }
       }
     },
+    "/api/v1/exercises/{exercise}/factory": {
+      "post": {
+        "tags": [
+          "Offline lifecycle exercises"
+        ],
+        "summary": "Record Stage",
+        "operationId": "record_stage_api_v1_exercises__exercise__factory_post",
+        "parameters": [
+          {
+            "name": "exercise",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Transition"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises/{exercise}/candidate": {
+      "get": {
+        "tags": [
+          "Offline lifecycle exercises"
+        ],
+        "summary": "Candidate File",
+        "operationId": "candidate_file_api_v1_exercises__exercise__candidate_get",
+        "parameters": [
+          {
+            "name": "exercise",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/exercises": {
       "get": {
         "tags": [
@@ -1661,6 +1748,21 @@
             ],
             "title": "Product"
           },
+          "test_case": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "hardening failure",
+              "version mismatch",
+              "stale feed",
+              "new finding",
+              "secret finding",
+              "functional failure",
+              "runtime drift"
+            ],
+            "title": "Test Case",
+            "default": "reference"
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -2058,6 +2160,46 @@
           "enabled"
         ],
         "title": "Toggle"
+      },
+      "Transition": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "prepare",
+              "validate",
+              "release",
+              "deployment",
+              "runtime",
+              "rollback",
+              "revoke"
+            ],
+            "title": "Stage"
+          },
+          "binding": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Binding"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "record",
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage",
+          "binding",
+          "decision"
+        ],
+        "title": "Transition"
       },
       "ValidationError": {
         "properties": {

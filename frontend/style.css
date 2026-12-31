@@ -479,3 +479,9 @@ td button {
 .exercise fieldset input,.exercise fieldset select {width:100%;margin:0}
 .review-metrics dt {color:var(--muted);font-size:.85rem}
 .review-metrics dd {margin:.35rem 0;font-weight:600}
+.factory {background:var(--panel);padding:1rem;margin:1rem 0;border-left:3px solid var(--blue)}
+.factory h3 {margin:.5rem 0}
+.factory .check-list {padding:0;display:flex;gap:.55rem;flex-wrap:wrap;list-style:none}
+.factory .check-list li {padding:.5rem .75rem;border:1px solid var(--line);border-radius:6px;color:#acbaff}
+.factory .check-list .gap {color:#ffc392;border-color:#946033}
+.factory details {margin-top:1rem}

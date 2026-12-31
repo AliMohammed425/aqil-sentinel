@@ -3,10 +3,11 @@
 This v0.10.0-dev integration increment connects local evidence review, a proposed plan, an independent decision and signed reporting. All exercise data is synthetic. Phase 10 is the first active package. No phase after 9 is accepted.
 
 See [Phases 10–13](batch-10-13.md) for the additional authenticated review APIs. The exercise workflow below remains synthetic.
+For new exercises follow the [Phases 14–19 rehearsal guide](batch-14-19.md) after the rebuild decision. Earlier plans remain readable.
 
 ## Local review
 
-Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic accounts. Check revision 0009_exercises. Keep MCP targets unset.
+Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic accounts. Check revision 0010_factory. Keep MCP targets unset.
 
 1. Sign in as an Analyst. Under **CIS Assessments** select a product, fixture engine, target and reference scenario. Create an exercise. No scanner, builder, model or cloud service runs.
 2. Create another exercise with missing evidence, a version mismatch or conflicting advisories. Inspect **CVE Intelligence** and **AI Analyst**. The recommendation references the exact evidence digest. Gaps block affirmative decisions.
@@ -22,12 +23,12 @@ Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic 
 | 11 | Local snapshot, exact package matching, CVSS, KEV, EPSS, backport and mitigation review | Live feed provenance and vendor backport validation |
 | 12 | Operator profiles, local socket, evaluation checks and cloud denial | Real inference, vault integration and independent evaluation |
 | 13 | Scoped MCP read orchestration and constrained recommendations with evidence hashes | Approved model and operational evaluation |
-| 14 | Independent Admin decision, plan binding, expiry and duplicate protection | Production grant store, revocation and operational authorities |
-| 15 | Container manifest projection and parent digest | BuildKit isolation, SBOMs, Distroless compatibility and signed artifacts |
-| 16 | VM manifest projections for AWS, Azure, GCP and OCI | Provider-native builds and validation |
-| 17 | Synthetic version checks for MySQL, Oracle, SQL Server, PostgreSQL and an application | Licensed baselines and vendor patch tests |
-| 18 | Three checkpoint policies and comparison of fresh, related observations | Functional, secrets, CIS and vulnerability rescans |
-| 19 | Independent decision predicates, blocked rollout and source rollback reference | Signature validation, publishing, rollout and runtime rehearsal |
+| 14 | Independent Admin decision, recipe binding, expiry, revocation and replay protection | Production grant store, revocation and operational authorities |
+| 15 | Deterministic data-only OCI archive and parent digest | BuildKit isolation, SBOMs, Distroless compatibility and signed artifacts |
+| 16 | Downloadable VM plans for AWS, Azure, GCP and OCI | Provider-native builds and validation |
+| 17 | Synthetic hardening and version checks for MySQL, Oracle, SQL Server, PostgreSQL and an application | Licensed baselines and vendor patch tests |
+| 18 | Signed candidate comparison and quarantine on failed checks | Functional, secrets, CIS and vulnerability rescans |
+| 19 | Separate release and deployment reviews, runtime drift and simulated rollback | Production signing, publishing, rollout and live runtime validation |
 | 20 | Demo control applicability and evidence coverage | Framework edition, rights and applicability review. No certification claim |
 | 21 | Signed exercise JSON, verifier and auditor access | Native formats, immutable object storage and production key custody |
 | 22 | Fixture package correlation, schedule and drift functions | Continuous feeds, scheduler and alert delivery |

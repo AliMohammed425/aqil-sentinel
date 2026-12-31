@@ -133,3 +133,14 @@ The owner removed intermediate development pauses on 2026-12-31. Phases 10–25 
 - [ ] Validate licensed native scanner samples, authorized advisory data and operator-approved model service. Complete independent review before operational use.
 
 Development approval remains continuous. These results record local validation only.
+
+## Phases 14–19 · Local validation checklist
+
+- [x] Phase 14 · Verify bound decisions, expiry, revocation and replay denial.
+- [x] Phase 15 · Check deterministic OCI fixture and candidate tamper rejection.
+- [x] Phase 16 · Exercise all four provider plan formats.
+- [x] Phase 17 · Check simulated hardening and version mismatch handling.
+- [x] Phase 18 · Validate quarantine and signed history recovery.
+- [x] Phase 19 · Test reviewer separation, clean runtime and rollback after drift.
+- [ ] Complete the live checks and security review for operational use listed in the [batch guide](batch-14-19.md).
+- [ ] Record owner acceptance separately. Continuous development authorization remains in effect.

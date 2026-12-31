@@ -3,17 +3,18 @@
 import hmac
 import json
 import time
+from hashlib import sha256
 from typing import Literal
 from uuid import UUID, uuid4
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from . import identity
+from . import factory, identity, recipes
 from .access import PERMISSIONS, Role
 from .assessment import canonical
 from .lifecycle import assess, evaluate
@@ -33,6 +34,16 @@ class Exercise(identity.Body):
     ]
     engine: Literal["CIS-CAT", "OpenSCAP"]
     product: Literal["MySQL", "Oracle", "SQL Server", "PostgreSQL", "Application"]
+    test_case: Literal[
+        "reference",
+        "hardening failure",
+        "version mismatch",
+        "stale feed",
+        "new finding",
+        "secret finding",
+        "functional failure",
+        "runtime drift",
+    ] = "reference"
     kind: Literal["container", "vm"]
     provider: Literal["AWS", "Azure", "GCP", "OCI"]
 
@@ -96,7 +107,7 @@ def read(db, user, exercise, stage):
     return item
 
 
-def detail(db, user, exercise):
+def review_state(db, user, exercise):
     entry = read(db, user, exercise, "request")
     review = read(db, user, exercise, "decision")
     grant = review["payload"] if review else None
@@ -123,6 +134,62 @@ def detail(db, user, exercise):
     if state != "reject" and now >= payload["expires"]:
         state = "expired"
     return {"request": entry, "review": review, "state": state, "report": report}
+
+
+def detail(db, user, exercise):
+    item = review_state(db, user, exercise)
+    status = factory.progress(db, item, user)
+    item["factory"] = status
+    # Keep exported projections consistent with the immutable rehearsal history.
+    report = item["report"]
+    if status["candidate"]:
+        report["candidate"] = status["candidate"] | {"built": False}
+    if status["validation"]:
+        report["comparison"] = status["validation"]["comparison"]
+        report["checkpoints"]["candidate"] = status["validation"]["failed"]
+    if status["runtime"]:
+        report["checkpoints"]["runtime"] = status["runtime"]["failed"]
+    return item
+
+
+@router.post("/{exercise}/factory")
+def record_stage(
+    exercise: UUID, body: factory.Transition, request: Request, store: identity.Store
+):
+    try:
+        with store.begin() as db:
+            user = principal(db, request, "rebuild.execute")
+            item = review_state(db, user, str(exercise))
+            factory.advance(db, item, user, body)
+            return detail(db, user, str(exercise))
+    except IntegrityError:
+        raise HTTPException(409, "Exercise already advanced") from None
+
+
+@router.get("/{exercise}/candidate", response_class=Response)
+def candidate_file(exercise: UUID, request: Request, store: identity.Store):
+    with store.begin() as db:
+        user = principal(db, request, "report.export")
+        status = detail(db, user, str(exercise))["factory"]
+        candidate = status["candidate"]
+        if not candidate:
+            raise HTTPException(404)
+        raw, identifier = recipes.artifact(candidate["provenance"])
+        if (
+            identifier != candidate["candidate"]
+            or sha256(raw).hexdigest() != candidate["file_sha256"]
+        ):
+            raise HTTPException(503, "Candidate integrity check failed")
+        container = candidate["provenance"]["recipe"]["kind"] == "container"
+        suffix = "oci.tar" if container else "vm-plan.json"
+        audit(db, user.username, "factory.download", str(exercise))
+        return Response(
+            raw,
+            media_type="application/x-tar" if container else "application/json",
+            headers={
+                "Content-Disposition": f'attachment; filename="fixture-{exercise}.{suffix}"'
+            },
+        )
 
 
 @router.get("")
@@ -209,6 +276,10 @@ def export(exercise: UUID, request: Request, store: identity.Store):
     with store.begin() as db:
         user = principal(db, request, "report.export")
         item = detail(db, user, str(exercise))
+        item["factory"].pop("actions")
+        item["factory"]["public_key"] = (
+            factory.signer().public_key().public_bytes_raw().hex()
+        )
         audit(db, user.username, "exercise.export", str(exercise))
         signer = Ed25519PrivateKey.from_private_bytes(key("offline-exercise-export-v1"))
         payload = {

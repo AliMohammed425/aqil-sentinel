@@ -309,6 +309,56 @@ def review_adapter(user, uri, source):
     )
 
 
+def browser_factory(user, base):
+    from playwright.sync_api import expect, sync_playwright
+
+    def serve(route):
+        req = route.request
+        assert req.url.startswith("https://localhost/")
+        if req.method == "POST":
+            assert req.url in (base + "/decision", base + "/factory")
+            response = user.post(req.url, json=req.post_data_json)
+        else:
+            assert req.method == "GET"
+            response = user.get(req.url)
+        route.fulfill(
+            status=response.status_code,
+            body=response.content,
+            content_type=response.headers.get(
+                "content-type", "application/octet-stream"
+            ),
+        )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.set_default_timeout(8000)
+        page.route("**/*", serve)
+        page.goto("https://localhost/")
+
+        def click(label):
+            page.get_by_role("button", name=label, exact=True).click()
+
+        click("Approvals")
+        click("Approve exercise")
+        expect(page.get_by_text("Offline rehearsal · Prepare fixture")).to_be_visible()
+        click("Image Factory")
+        click("Prepare fixture")
+        expect(page.get_by_text("Download OCI fixture")).to_be_visible()
+        click("Validation")
+        click("Run candidate checks")
+        expect(page.get_by_text("Offline rehearsal · Release review")).to_be_visible()
+        click("Deployment")
+        expect(page.get_by_text("Offline rehearsal · Release review")).to_be_visible()
+        expect(
+            page.get_by_role("button", name="Approve release rehearsal")
+        ).to_have_count(0)
+        browser.close()
+    print(
+        "PASS Chromium approval, OCI fixture, validation and independent release boundary"
+    )
+
+
 def exercise(cid, uri, password):
     url = uri.replace("postgresql://", "postgresql+psycopg://")
     os.environ.update(DATABASE_URL=url, IDENTITY_KEY=secrets.token_hex(32))
@@ -565,6 +615,44 @@ def exercise(cid, uri, password):
         db.transaction(),
     ):
         db.execute("DELETE FROM review_exercises")
+    from test_exercises import OPTIONS, login
+    from test_factory import advance
+
+    author = login(engine(web_url), "factorywriter", "Analyst")
+    req = author.post(exercises, json=OPTIONS).json()
+    base = exercises + "/" + req["request"]["id"]
+    if os.getenv("AQIL_TEST_INVENTORY_BROWSER") == "1":
+        browser_factory(user, base)
+    else:
+        accepted = user.post(
+            base + "/decision",
+            json={"decision": "approve", "binding": req["report"]["binding"]},
+        ).json()
+        prepared = advance(user, base, accepted["factory"], "prepare")
+        advance(user, base, prepared, "validate")
+    original_events = user.get(base + "/export").json()["payload"]["exercise"][
+        "factory"
+    ]["events"]
+    assert len(original_events) == 2
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(RuntimeError, match="Refusing to discard factory history"):
+        command.downgrade(cfg, "0009_exercises")
+    os.environ["DATABASE_URL"] = web_url
+    with (
+        psycopg.connect(uri) as db,
+        pytest.raises(errors.CheckViolation),
+        db.transaction(),
+    ):
+        db.execute("DELETE FROM factory_events")
+    with (
+        psycopg.connect(
+            uri.replace("postgres:" + password, "aqil_web_local:" + web_password)
+        ) as web,
+        pytest.raises(errors.InsufficientPrivilege),
+        web.transaction(),
+    ):
+        web.execute("UPDATE factory_events SET signature=signature")
+    print("PASS signed factory event permissions and rollback protection")
     assert user.post("logout").status_code == 200
     assert (
         user.post(
@@ -602,7 +690,17 @@ def exercise(cid, uri, password):
     with psycopg.connect(uri.replace("/inventory", "/restored")) as db:
         check(db, source)
         assert db.execute("SELECT status FROM adapter_checks").fetchone() == ("failed",)
-        restored = db.execute("SELECT record FROM review_exercises").fetchone()[0]
+        restored = db.execute(
+            "SELECT record FROM review_exercises WHERE id=%s AND stage='request'",
+            (original_request["id"],),
+        ).fetchone()[0]
+        events = db.execute(
+            "SELECT record,signature FROM factory_events ORDER BY sequence"
+        ).fetchall()
+        assert [
+            {"record": json.loads(raw), "signature": sig} for raw, sig in events
+        ] == original_events
+        print("PASS exact factory history and signatures recovered")
         assert json.loads(restored) == original_request
         print(
             "PASS restricted lifecycle exercise retention, downgrade refusal and exact recovery"

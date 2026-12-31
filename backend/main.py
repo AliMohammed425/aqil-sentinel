@@ -118,7 +118,7 @@ def ready():
                 conn.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                != "0009_exercises"
+                != "0010_factory"
             ):
                 return JSONResponse(status_code=503, content={"status": "not_ready", "database": "schema_mismatch"})
             if conn.dialect.name != "postgresql":
@@ -163,6 +163,10 @@ def ready():
             conn.execute(text("SELECT id FROM review_exercises WHERE 1=0"))
             if not conn.scalar(text("""
                 SELECT row_security_active('public.review_exercises')
+                AND row_security_active('public.factory_events')
+                AND has_table_privilege('public.factory_events', 'SELECT')
+                AND has_table_privilege('public.factory_events', 'INSERT')
+                AND NOT has_table_privilege('public.factory_events', 'UPDATE,DELETE,TRUNCATE')
                 AND has_table_privilege('public.review_exercises', 'INSERT')
                 AND NOT has_table_privilege('public.review_exercises', 'UPDATE,DELETE,TRUNCATE')
             """)):

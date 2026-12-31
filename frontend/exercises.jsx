@@ -1,3 +1,4 @@
+import Factory from "./factory";
 import Review from "./review";
 import ReportReview from "./report-review";
 import { useState, useEffect } from "react";
@@ -11,6 +12,16 @@ const fields = {
     "conflict",
     "no fix",
   ],
+  test_case: [
+    "reference",
+    "hardening failure",
+    "version mismatch",
+    "stale feed",
+    "new finding",
+    "secret finding",
+    "functional failure",
+    "runtime drift",
+  ],
   engine: ["CIS-CAT", "OpenSCAP"],
   product: ["PostgreSQL", "MySQL", "Oracle", "SQL Server", "Application"],
   kind: ["container", "vm"],
@@ -22,11 +33,11 @@ const sections = {
   12: ["model"],
   13: ["plan", "model"],
   14: ["plan", "binding"],
-  15: ["candidate", "plan"],
-  16: ["candidate", "plan"],
+  15: ["plan"],
+  16: ["plan"],
   17: ["checks", "evidence"],
-  18: ["checkpoints", "comparison", "advisory"],
-  19: ["release", "deployment", "rollback_target"],
+  18: ["advisory"],
+  19: [],
   20: ["framework", "readiness"],
   21: ["evidence", "advisory", "candidate"],
   22: ["monitoring"],
@@ -130,7 +141,8 @@ export default function Exercises({ me, phase, onExpired }) {
           Assessments.
         </p>
       )}
-      {page?.items.map(({ request: q, state, report: r, review }) => {
+      {page?.items.map((item) => {
+        const { request: q, state, report: r, review } = item;
         const opts = q.payload.options;
         const canReview =
           phase === 14 &&
@@ -161,9 +173,23 @@ export default function Exercises({ me, phase, onExpired }) {
                 Review<strong>{state}</strong>
               </div>
               <div>
-                Release<strong>{r.release}</strong>
+                Live release<strong>{r.release}</strong>
               </div>
             </div>
+            {phase >= 14 && phase <= 19 && (
+              <Factory
+                phase={phase}
+                item={item}
+                busy={busy}
+                advance={(stage, decision, binding) =>
+                  load(offset, "/" + q.id + "/factory", {
+                    stage,
+                    decision,
+                    binding,
+                  })
+                }
+              />
+            )}
             {sections[phase].map((k) => (
               <details open key={k}>
                 <summary>{title(k)}</summary>
