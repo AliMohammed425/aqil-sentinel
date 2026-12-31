@@ -33,3 +33,38 @@ container user, build exclusions and port bindings. Local unauthenticated use
 only. No dependency CVE assessment or PostgreSQL downgrade performed.
 Rollback by stopping the isolated project with docker compose -p aqil-phase1-review stop.
 Keep volumes intact and return to the approved design baseline.
+
+AQIL Sentinel v0.1.0 | Phase 1 revalidation | 2026-12-31
+Ubuntu 24.04.5 WSL 2, supplied Windows-mounted checkout, Linux virtual
+environment, Python 3.12.3, Node v26.15.1, Docker 29.10.2, Compose v5.8.1.
+PASS python -m pip install -r requirements-test.txt and python -m pip check
+PASS python -m pytest -q | 10 passed, 1 Starlette/AnyIO deprecation warning.
+     Sandbox run stalled and was stopped. Host run passed, including temporary
+     SQLite migration and rollback, schema mismatch, headers and route gates.
+PASS node --check frontend/app.js
+BLOCKED python -m playwright install --with-deps chromium required sudo.
+PASS python -m playwright install chromium with existing system libraries.
+PASS python tests/browser_smoke.py after replacing CSP-blocked JavaScript
+     evaluation with locator assertions. Uvicorn, live health, unconfigured
+     DB, 26 phases, locked Scan Center, refresh and no page errors.
+     Synthetic 503 with misleading ready status and empty gate response
+     both displayed Unavailable.
+
+Port 8000 was occupied. Used fresh project aqil-p1-2wtue4 with local .env
+and a temporary second Compose file replacing app.ports via !override
+with ["127.0.0.1:18761:8000"]. Existing services and volumes left intact.
+PASS docker compose config --quiet (base and isolated override)
+PASS docker compose up -d --build (isolated), initial start and rebuild.
+PASS docker compose ps | healthy DB without host port, loopback app only.
+PASS docker compose exec -T app alembic current | 0001_foundation (head).
+     psql SHOW server_version, SELECT version_num FROM alembic_version
+     and \d app_metadata confirmed PostgreSQL 17.12, same revision,
+     id varchar(80) primary key and value varchar(255) required.
+PASS curl -fsS on loopback /api/v1/{health,ready,version,status} returned
+     ok, reachable_and_initialized, 0.1.0, awaiting_review, Phase 2 locked,
+     operations disabled. Chromium 390x844 showed Online, Ready, width 390.
+PASS docker compose stop (isolated). Volume retained. No PostgreSQL downgrade.
+
+Security review covered route exposure, headers, error handling, logging,
+Docker context and bindings. Verified app UID 10001 and just three frontend
+files in the image. No dependency CVE scan. Local unauthenticated use only.

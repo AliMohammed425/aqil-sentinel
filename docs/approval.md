@@ -10,6 +10,7 @@
 |---|---|
 | Runnable API and health/version/status endpoints | Passed |
 | Dark navigation and module placeholders | Passed in Chromium, including locked Scan Center |
+| Refresh and invalid service responses | Passed in Chromium on 2026-12-31 |
 | Phase gating and no privileged endpoints | Passed |
 | Initial migration and rollback | PostgreSQL upgrade passed. SQLite upgrade and rollback passed. PostgreSQL rollback untested |
 | PostgreSQL actual connection and Compose startup | Passed on isolated PostgreSQL 17.12 at 0001_foundation |
@@ -19,6 +20,8 @@
 See [validation evidence](test-results.txt). Owner acceptance and frontend stack decision remain pending.
 
 ## Release notes
+
+The 2026-12-31 update prevents stale dashboard refreshes and misleading success indicators on invalid responses. Chromium assertions preserve the content security policy. Docker builds now allow only required source and configuration files.
 Readiness now rejects unexpected migration revisions. Static serving and frontend image contents are limited to the three dashboard files. Browser screenshots are opt-in.
 
 Initial runnable application, responsive charcoal/cobalt navigation, live health/status, 26-phase register, initial migration, local deployment configuration, API contract and tests. No real scanners, integrations or image operations. No production deployment authorized.
