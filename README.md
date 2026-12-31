@@ -1,6 +1,6 @@
 # AQIL Sentinel · Phase 5 provider adapter framework
 
-Local development only. Phases 0–4 are approved. The [Phase 5 adapter framework](docs/phase-5.md) is under review. Its Admin checks use synthetic VM and OCI records without contacting a provider. Phases 6–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and status diagnostics. No scans, builds, releases, deployments or inventory changes. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
+Local development only. Phases 0–5 are approved. The [Phase 5 adapter framework](docs/phase-5.md) is accepted. Its Admin checks use synthetic VM and OCI records without contacting a provider. Phase 6 development is authorized. Phases 7–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and status diagnostics. No scans, builds, releases, deployments or inventory changes. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
 
 ## Start in WSL 2
 

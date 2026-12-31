@@ -1,6 +1,6 @@
 # Phase 5 · Provider adapter framework
 
-The owner authorized Phase 5 development and accepted Phase 4 on 2026-12-31. Master Design v2.5 sections 17, 23 and 25 specify capability, credential, discovery and job interfaces. The exit test is a passing mock adapter contract suite. Phase 5 acceptance is pending. Phases 6–25 remain locked.
+The owner authorized Phase 5 development and accepted Phase 4 on 2026-12-31. Master Design v2.5 sections 17, 23 and 25 specify capability, credential, discovery and job interfaces. The exit test is a passing mock adapter contract suite. The owner accepted Phase 5 on 2026-12-31. See the [register](approval.md) for later phases.
 
 ## Release notes · 0.5.0-dev
 
@@ -43,4 +43,4 @@ Run `python -m pytest -q tests/test_adapters.py`, `python -m pytest -q`, `python
 - [x] Verify capability and scope rejection, short-lived credential binding, typed discovery and partial failure handling.
 - [x] Verify job idempotency, authorization, audit events and separation from inventory.
 - [x] Verify migration and restore using synthetic data.
-- [ ] Phase 5 owner acceptance. Live providers and later phases remain locked.
+- [x] Owner accepted Phase 5 at `85ef45b`.

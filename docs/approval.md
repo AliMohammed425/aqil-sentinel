@@ -7,12 +7,13 @@
 | 2 | v0.2.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `379e797`) |
 | 3 | v0.3.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `31044b0`) |
 | 4 | v0.4.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `0136cbb`) |
-| 5 | v0.5.0-dev | Development authorized 2026-12-31. Acceptance pending |
-| 6–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
+| 5 | v0.5.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `85ef45b`) |
+| 6 | v0.6.0-dev | Development authorized 2026-12-31. Acceptance pending |
+| 7–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
-## Phase 5 review
+## Phase 5 acceptance
 
-See [contract scope, security review and rollback](phase-5.md) and [test results](test-results.txt). No live providers are connected. Phase 6 requires explicit acceptance of Phase 5.
+See [contract scope, security review and rollback](phase-5.md) and [test results](test-results.txt). No live providers are connected.
 
 ## Sequential roadmap
 
