@@ -85,6 +85,10 @@ def account(db, name="person", role="Admin"):
             )
             != secret
         )
+    # Leave time for password verification before the current TOTP step ends.
+    remaining = 30 - time.time() % 30
+    if remaining < 2:
+        time.sleep(remaining + 0.05)
     return {
         "username": name,
         "password": password,
