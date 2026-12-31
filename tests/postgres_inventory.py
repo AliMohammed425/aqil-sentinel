@@ -392,6 +392,65 @@ def browser_factory(user, base):
     )
 
 
+def browser_skill_trials(author, reviewer):
+    from playwright.sync_api import expect, sync_playwright
+
+    def serve(route):
+        req = route.request
+        assert req.url.startswith("https://localhost/")
+        if req.method == "POST":
+            assert req.url.startswith("https://localhost/api/v1/review/trials")
+            response = viewer.post(req.url, json=req.post_data_json)
+        else:
+            assert req.method == "GET"
+            response = viewer.get(req.url)
+        route.fulfill(
+            status=response.status_code,
+            body=response.content,
+            content_type=response.headers.get(
+                "content-type", "application/octet-stream"
+            ),
+        )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for viewer in [author, reviewer]:
+            page = browser.new_page()
+            page.set_default_timeout(9000)
+            page.route("**/*", serve)
+            page.goto("https://localhost/")
+            page.get_by_role("button", name="AI Analyst", exact=True).click()
+            section = page.get_by_role("region", name="Synthetic review history")
+            if viewer is author:
+                section.get_by_label("Method to simulate").select_option(
+                    "image-rebuilding"
+                )
+                section.get_by_label("immutable parent").select_option("matching")
+                section.get_by_label("reviewed recipe").select_option("conflicting")
+                section.get_by_role("button", name="Save synthetic comparison").click()
+                expect(
+                    section.get_by_text("Comparison saved", exact=False)
+                ).to_be_visible()
+                expect(
+                    section.get_by_text(
+                        "reviewed recipe · review discrepancy", exact=False
+                    )
+                ).to_be_visible()
+                expect(
+                    section.get_by_role("button", name="Record reproduced result")
+                ).to_have_count(0)
+            else:
+                section.get_by_text("Awaiting review", exact=False).click()
+                section.get_by_role("button", name="Record reproduced result").click()
+                expect(
+                    section.get_by_text("Review recorded", exact=False)
+                ).to_be_visible()
+                expect(section.get_by_text("Checked by", exact=False)).to_be_visible()
+            page.close()
+        browser.close()
+    print("PASS Chromium mixed evidence, follow-up and separate reviewer")
+
+
 def exercise(cid, uri, password):
     url = uri.replace("postgresql://", "postgresql+psycopg://")
     os.environ.update(DATABASE_URL=url, IDENTITY_KEY=secrets.token_hex(32))
@@ -720,6 +779,39 @@ def exercise(cid, uri, password):
     ):
         web.execute("UPDATE factory_events SET signature=signature")
     print("PASS signed factory event permissions and rollback protection")
+    trials = "https://localhost/api/v1/review/trials"
+    if os.getenv("AQIL_TEST_INVENTORY_BROWSER") == "1":
+        browser_skill_trials(author, user)
+    else:
+        from backend.skills import catalog, reference
+
+        response = author.post(
+            trials,
+            json={
+                "skill": reference(catalog()[1]),
+                "conditions": ["matching", "missing", "conflicting"],
+            },
+        )
+        assert response.status_code == 201
+    with psycopg.connect(uri) as db:
+        original_trials = db.execute(
+            "SELECT record,signature FROM skill_reviews ORDER BY stage"
+        ).fetchall()
+        assert original_trials
+        with pytest.raises(errors.CheckViolation), db.transaction():
+            db.execute("DELETE FROM skill_reviews")
+    with (
+        psycopg.connect(
+            uri.replace("postgres:" + password, "aqil_web_local:" + web_password)
+        ) as web,
+        pytest.raises(errors.InsufficientPrivilege),
+        web.transaction(),
+    ):
+        web.execute("UPDATE skill_reviews SET signature=signature")
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(RuntimeError, match="Refusing to discard skill reviews"):
+        command.downgrade(cfg, "0010_factory")
+    os.environ["DATABASE_URL"] = web_url
     assert user.post("logout").status_code == 200
     assert (
         user.post(
@@ -768,6 +860,15 @@ def exercise(cid, uri, password):
             {"record": json.loads(raw), "signature": sig} for raw, sig in events
         ] == original_events
         print("PASS exact factory history and signatures recovered")
+        assert (
+            db.execute(
+                "SELECT record,signature FROM skill_reviews ORDER BY stage"
+            ).fetchall()
+            == original_trials
+        )
+        print(
+            "PASS skill review mutation denial, downgrade protection and exact recovery"
+        )
         assert json.loads(restored) == original_request
         print(
             "PASS restricted lifecycle exercise retention, downgrade refusal and exact recovery"

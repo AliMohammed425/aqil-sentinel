@@ -2,13 +2,13 @@
 
 ## Scope and release notes
 
-This increment implements [draft design PR #4](https://github.com/AliMohammed425/aqil-sentinel/pull/4) at aad838e on the v0.10.0-dev code line. The [26-phase register](approval.md) remains authoritative. No approval decisions, database schema, application dependencies, public cloud adapters or production settings change.
+This increment implements [draft design PR #4](https://github.com/AliMohammed425/aqil-sentinel/pull/4) at aad838e on the v0.10.0-dev code line. The [26-phase register](approval.md) remains authoritative. The signed comparison workflow adds an append-only table in migration 0011_skill_reviews. Approval decisions, application dependencies, cloud adapters and production settings remain unchanged.
 
 Phase 13 packages 16 subject methods and the existing assigned-evidence review. The catalog separates container and VM methodology. Each record has an owner role, version, risk, evidence list, methodology, tool references, schemas, test cases, review state and SHA-256 digest. The 16 new entries have no tool grants and await method-specific testing and approval. The only usable workflow is the previously available read-only assigned-evidence review. Its schema describes the analysis inputs and recommendation within the evidence response. The UI renders plain text and preserves the current theme.
 
 ## Local setup and verification
 
-1. Follow the [README](../README.md) in an isolated Compose project. Use a fresh volume, private keys, a free loopback port and synthetic accounts. Leave external tools and models unset. The app requires PostgreSQL at revision 0010_factory for assigned analysis.
+1. Follow the [README](../README.md) in an isolated Compose project. Use a fresh volume, private keys, a free loopback port and synthetic accounts. Leave external tools and models unset. The app requires PostgreSQL at revision 0011_skill_reviews for assigned analysis.
 2. Sign in as a non-emergency Admin or Analyst. Open **AI Analyst → AI Skills Library**. Expand a method to see the required evidence, review status, schemas and digest. Without assigned assets the library remains visible and no review can be submitted.
 3. For a repeatable assigned-asset exercise use a built frontend, Chromium and the [PostgreSQL integration test](../tests/postgres_inventory.py). From WSL run `AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py`. This creates disposable synthetic data and exercises the existing approval, validation and recovery paths.
 4. For the API, GET /api/v1/review/skills uses ai.analyze permission. POST /api/v1/review/analysis accepts artifact UUID, model and an optional skill object with exactly id, version and sha256. Send the tuple returned by the catalog. Omitting it preserves the original workflow. No client may supply tools, instructions, a destination or an approval. See [OpenAPI](openapi.json).
@@ -47,7 +47,7 @@ The supplied Compose configuration was parsed only. No published-port Compose la
 
 ## Rollback and acceptance
 
-Stop the isolated feature project and retain its data and keys. Restore the prior app and matching frontend from the source branch before these feature changes. No database downgrade is needed. Retain the reviewed source revision for historical digest checks.
+For rollback follow the signed comparison procedure below. Retain the reviewed source revision for historical digest checks.
 
 - [x] Check catalog integrity, role restrictions, altered selections, invalid results and unsupported citations.
 - [x] Verify synthetic tool permissions, scope revocation, grant cleanup and browser presentation.
@@ -65,4 +65,35 @@ GET /api/v1/review/skills returns the existing catalog plus an examples object k
 
 The comparison uses exact canonical JSON equality against fixed synthetic values. This detects missing observations, type differences and deviations within the illustrated cases. It does not assess real vendor applicability, validate a signature, measure network behavior or interpret a licensed benchmark. Ordered lists are compared in order. The examples are separate from the signed exercise history and cannot be submitted to the approval workflow. Pending methods retain empty tool permissions. No example accepts input, issues an MCP grant, calls a model or changes inventory.
 
-Run python -m pytest -q tests/test_review.py for the comparison tests. Repeat the PostgreSQL browser walkthrough above to check scenario changes and download. To roll back this increment restore the matching backend and static frontend from d9f903b. No database changes are required.
+Run python -m pytest -q tests/test_review.py for the comparison tests. Repeat the PostgreSQL browser walkthrough above to check scenario changes and download. The original example viewer is stateless. The signed comparison workflow below stores separate records.
+
+## Signed comparisons and independent review
+
+Phase 13 now supports selecting a separate synthetic condition for each evidence requirement across all 16 pending methods. An independent Admin can check a saved result. The comparison service performs exact fixture comparisons and produces deterministic evidence collection or discrepancy review suggestions. It has no model, MCP, infrastructure or authorization calls. Reproduction records agreement with a synthetic comparison, including any missing evidence or conflicts. It grants no operational permission and changes no skill status.
+
+### Walkthrough
+
+1. Back up the database and preserve the identity key separately. Use the README setup in a fresh project with two distinct synthetic user identities. The migration service applies 0011_skill_reviews and provisions SELECT and INSERT for the local app role. Verify readiness before use.
+2. As an Analyst or Admin, open **AI Analyst → Synthetic skill reviews**. Select a method, then choose Matching, Missing or Conflicting independently for every requirement. Select **Save synthetic comparison**. The server reconstructs observations from the pinned catalog and fixture values. No free-form fields or caller-supplied evidence are accepted.
+3. Inspect **Signed history**. Each follow-up cites the canonical SHA-256 of the corresponding check. Analysts can see only their own comparisons. Admins and Auditors can read local tenant history. Auditors cannot submit or check results. Emergency sessions are excluded.
+4. A different Admin can record reproduction or request revision once. Reproduction requires the same signed record, current method digest and independently recomputed comparison. A revision requires a fresh submission. Previous observations and reviewer decisions remain intact.
+5. Download the signed comparison. Protect downloads as they include operator names. Obtain the public key from the trusted instance separately. Use the matching software revision with the project virtual environment active.
+
+       docker compose exec -T app python -m backend.verify_skill_review public-key
+       python -m backend.verify_skill_review verify comparison.json --trusted-key PUBLIC_KEY_HEX
+
+The verifier checks the export signature, signed trial, optional second signature, distinct reviewer, digest binding and reconstructed checks and citations. A signed pending export may predate a later check. Consult the current database for the latest decision. All signatures use a separate key label derived from the development identity secret. They attest to server records, not personal possession of a signing key. Compromise of the identity secret compromises these signatures. Production signing custody and independent operational testing are outstanding.
+
+### API and recovery
+
+GET /api/v1/review/trials returns ten records per page with an offset parameter. POST to the same path takes the exact skill reference and a conditions array in required_evidence order. POST /api/v1/review/trials/{id}/check takes the trial binding and a verdict of reproduced or needs_revision. GET /api/v1/review/trials/{id}/export returns a private JSON attachment. See [OpenAPI](openapi.json) for request bodies.
+
+On verification failure preserve the original records and keys and stop the rehearsal. Follow the [recovery procedure](lifecycle.md#recovery-and-pilot-runbook). To roll back the feature, stop the isolated stack and use commit 3e2568a with its own pre-migration database copy. Only on an empty rehearsal copy may the migration owner run alembic downgrade 0010_factory. Nonempty review history blocks downgrade. Retain this revision for verifying existing exports.
+
+### Acceptance checklist
+
+- [x] Exercise all method references and check evidence-record citations.
+- [x] Reject unrecognized conditions, injected fields, self-review, wrong decisions, stale bindings and repeat decisions.
+- [x] Check read-only Auditor and scoped Analyst access, offline signature verification and tamper rejection.
+- [x] Verify separate browser identities, mutation protection and restored signatures on disposable PostgreSQL.
+- [ ] Independent acceptance of the methods and any operational use remain separate decisions.

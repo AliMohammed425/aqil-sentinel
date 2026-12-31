@@ -1,3 +1,4 @@
+import SkillTrials from "./skill-trials";
 import { useState, useEffect } from "react";
 
 async function api(path, body, expired) {
@@ -13,6 +14,7 @@ async function api(path, body, expired) {
       {
         403: "Access or model policy denied this request.",
         404: "Artifact unavailable in your current scope.",
+        409: "Review or method changed. Refresh the library and try again.",
         422: "Check the CVE ID, package identifier and selected values.",
         429: "Request limit reached. Try again later.",
         502: "Model output was unavailable or failed validation. No fallback was used.",
@@ -256,6 +258,12 @@ export default function Review({ phase, me, onExpired }) {
     }
   }
   if (phase === 11) return <Advisory expired={onExpired} />;
+  if (phase === 13 && me.role === "Auditor")
+    return (
+      <article className="card exercise">
+        <SkillTrials request={api} onExpired={onExpired} />
+      </article>
+    );
   if (!allowed) return <p>Review access is limited by your role.</p>;
   const active = catalog.find(
     (s) =>
@@ -350,6 +358,7 @@ export default function Review({ phase, me, onExpired }) {
               </details>
             ))}
           </details>
+          <SkillTrials request={api} onExpired={onExpired} catalog={catalog} />
           {ids.length === 0 ? (
             <p>
               No assigned image IDs. Ask an administrator to review your scope.

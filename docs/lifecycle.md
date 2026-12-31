@@ -7,7 +7,7 @@ For new exercises follow the [Phases 14–19 rehearsal guide](batch-14-19.md) af
 
 ## Local review
 
-Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic accounts. Check revision 0010_factory. Keep MCP targets unset.
+Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic accounts. Check revision 0011_skill_reviews. Keep MCP targets unset.
 
 1. Sign in as an Analyst. Under **CIS Assessments** select a product, fixture engine, target and reference scenario. Create an exercise. No scanner, builder, model or cloud service runs.
 2. Create another exercise with missing evidence, a version mismatch or conflicting advisories. Inspect **CVE Intelligence** and **AI Analyst**. The recommendation references the exact evidence digest. Gaps block affirmative decisions.

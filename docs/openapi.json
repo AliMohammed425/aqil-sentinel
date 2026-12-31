@@ -1508,6 +1508,178 @@
         }
       }
     },
+    "/api/v1/review/trials": {
+      "get": {
+        "tags": [
+          "Synthetic skill reviews"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_review_trials_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Synthetic skill reviews"
+        ],
+        "summary": "Submit",
+        "operationId": "submit_api_v1_review_trials_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Trial"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/trials/{identifier}/check": {
+      "post": {
+        "tags": [
+          "Synthetic skill reviews"
+        ],
+        "summary": "Check",
+        "operationId": "check_api_v1_review_trials__identifier__check_post",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Identifier"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Check"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/trials/{identifier}/export": {
+      "get": {
+        "tags": [
+          "Synthetic skill reviews"
+        ],
+        "summary": "Export",
+        "operationId": "export_api_v1_review_trials__identifier__export_get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -1636,6 +1808,31 @@
           "action"
         ],
         "title": "Change"
+      },
+      "Check": {
+        "properties": {
+          "binding": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Binding"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "reproduced",
+              "needs_revision"
+            ],
+            "title": "Verdict"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "binding",
+          "verdict"
+        ],
+        "title": "Check"
       },
       "CheckRequest": {
         "properties": {
@@ -2260,6 +2457,34 @@
           "decision"
         ],
         "title": "Transition"
+      },
+      "Trial": {
+        "properties": {
+          "skill": {
+            "$ref": "#/components/schemas/Reference"
+          },
+          "conditions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "matching",
+                "missing",
+                "conflicting"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 2,
+            "title": "Conditions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skill",
+          "conditions"
+        ],
+        "title": "Trial"
       },
       "ValidationError": {
         "properties": {
