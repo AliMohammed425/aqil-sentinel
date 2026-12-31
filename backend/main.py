@@ -12,7 +12,16 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import exercises, federation, gateway, identity, inventory, review, scanners, skill_reviews
+from backend import (
+    exercises,
+    federation,
+    gateway,
+    identity,
+    inventory,
+    review,
+    scanners,
+    skill_reviews,
+)
 from backend.adapters import api as adapters
 
 VERSION = "0.10.0-dev"
