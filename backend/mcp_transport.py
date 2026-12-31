@@ -240,7 +240,7 @@ async def run(target, call, timeout):
                 {
                     "protocolVersion": VERSION,
                     "capabilities": {},
-                    "clientInfo": {"name": "aqil", "version": "0.6.0"},
+                    "clientInfo": {"name": "aqil", "version": "0.7.0"},
                 },
                 1,
             )

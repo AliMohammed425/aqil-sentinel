@@ -12,6 +12,10 @@
 | 7 | v0.7.0-dev | Development authorized 2026-12-31. Acceptance pending |
 | 8–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
+## Phase 7 development
+
+The [private infrastructure adapters](phase-7.md) use synthetic pages in the web application. See [validation evidence](test-results.txt). Live infrastructure access and Phase 8 implementation remain disabled. The Phase 6 deferral applies to public cloud validation only.
+
 ## Phase 6 acceptance
 
 The [public cloud bindings](phase-6.md) provide local contract checks for AWS, Azure, GCP and Oracle Cloud. See [test results](test-results.txt). No live provider has been accepted. Live validation remains deferred for all four providers.

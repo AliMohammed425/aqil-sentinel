@@ -237,3 +237,30 @@ OPEN All provider tests used local SDK-shaped fixtures. Live AWS, Azure,
 
 2026-12-31 | Owner accepted Phase 6 at a817d15 with live cloud checks deferred.
 PASS frontend build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 7 authorized, Phase 8 locked.
+
+2026-12-31 | Phase 7 private infrastructure v0.7.0-dev | isolated WSL worktree
+PASS python -m pip install -r requirements-test.txt, python -m pip check,
+     OpenAPI equality, frontend npm ci --no-audit --no-fund, npm run build,
+     Prettier on adapters.jsx and Ruff on backend/adapters and test_private.py.
+PASS python -m pytest -q tests/test_private.py | 34 offline cases passed.
+     Six metadata profiles, empty and paginated results, partial failures,
+     scope and endpoint denial, malformed records, roles, audit and limits.
+PASS python -m pytest -q | 125 passed including the 34 cases above.
+PASS python tests/postgres_identity.py | 106 cases repeated on PostgreSQL.
+     Each pytest run reported one Starlette/AnyIO deprecation warning.
+PASS PYTHONPATH=. python tests/postgres_inventory.py | six private checks
+     under restricted role, public cloud fixtures, unchanged artifact count,
+     isolation, gateway revocation, history protection and dump/restore.
+PASS python tests/browser_smoke.py and AQIL_TEST_QR=1 browser_identity.py
+     with project root and temporary test-only decoder libraries on PYTHONPATH.
+     Chromium showed six private and eight public fixture results together.
+     QR enrollment, gateway controls, access restrictions and logout passed.
+PASS docker compose config --quiet and up -d --build on isolated loopback
+     port 18767. Initial curl reset, ready after retry. Unchanged revision
+     0006_adapter_checks at head. Anonymous adapter access denied. Chromium
+     confirmed Ready and all 26 roadmap labels. Phase 6 approved with live
+     cloud validation deferred, Phase 7 authorized, Phase 8 locked. Review
+     containers stopped with docker compose stop and volume retained.
+OPEN Only built-in metadata fixtures were used. No native platform clients,
+     live private infrastructure or existing account databases were accessed.
+     Phase 7 acceptance and live discovery checks remain outstanding.

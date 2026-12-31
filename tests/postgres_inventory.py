@@ -268,6 +268,11 @@ def exercise(cid, uri, password):
     with pytest.raises(RuntimeError, match="Revoke MCP sessions"):
         command.downgrade(cfg, "0004_inventory")
     os.environ["DATABASE_URL"] = web_url
+    private = user.post("https://localhost/api/v1/adapters/private/checks", json={})
+    assert private.status_code == 200 and private.json()["synthetic"]
+    assert len(private.json()["services"]) == 6
+    assert all(item["passed"] for item in private.json()["services"])
+    assert not private.json()["inventory_refreshed"]
     cloud = user.post("https://localhost/api/v1/adapters/cloud/checks", json={})
     assert cloud.status_code == 200 and cloud.json()["synthetic"]
     assert len(cloud.json()["services"]) == 8

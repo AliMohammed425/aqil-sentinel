@@ -48,6 +48,7 @@ def main():
                 "tests/test_gateway.py",
                 "tests/test_adapters.py",
                 "tests/test_cloud.py",
+                "tests/test_private.py",
                 "-q",
                 "--tb=short",
             ],

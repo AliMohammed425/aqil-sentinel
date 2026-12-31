@@ -9,6 +9,7 @@ from backend import identity as iam
 from backend.access import PERMISSIONS, Role
 from backend.security import audit
 
+from . import private, private_fixtures
 from .cloud import SERVICES
 from .cloud_fixtures import exercise
 from .contracts import Denied, DiscoveryFailed, Operation
@@ -150,14 +151,26 @@ class EmptyCheck(iam.Body):
 @router.post("/cloud/checks")
 def cloud_checks(body: EmptyCheck, request: Request, store: iam.Store):
     """Exercise all eight offline bindings. No configurable network or credential input."""
+    return fixture_checks(request, store, "cloud", SERVICES, exercise)
+
+
+@router.post("/private/checks")
+def private_checks(body: EmptyCheck, request: Request, store: iam.Store):
+    """Check six offline private infrastructure bindings with built-in samples."""
+    return fixture_checks(
+        request, store, "private", private.SERVICES, private_fixtures.exercise
+    )
+
+
+def fixture_checks(request, store, family, bindings, run):
     with store.begin() as db:
         who = principal(db, request)
-        if not iam.rate(db, "cloud-fixture:" + who["actor"], 10, 60):
+        if not iam.rate(db, family + "-fixture:" + who["actor"], 10, 60):
             raise HTTPException(429)
         services = []
-        for service in SERVICES:
+        for service in bindings:
             try:
-                passed = exercise(service)
+                passed = run(service)
             except (DiscoveryFailed, Denied):
                 passed = False
             services.append(

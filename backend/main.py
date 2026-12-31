@@ -15,7 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from backend import federation, gateway, identity
 from backend.adapters import api as adapters
 
-VERSION = "0.6.0-dev"
+VERSION = "0.7.0-dev"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aqil")
 app = FastAPI(
@@ -23,7 +23,7 @@ app = FastAPI(
     redoc_url=None,
     title="AQIL Sentinel",
     version=VERSION,
-    description="Phase 6 read-only public cloud adapters; no operational security actions.",
+    description="Phase 7 private infrastructure adapters; no operational security actions.",
 )
 URL = os.getenv("DATABASE_URL", "")
 
@@ -70,7 +70,7 @@ def health():
 
 @app.get("/api/v1/version")
 def version():
-    return {"version": VERSION, "phase": 6, "baseline": "2.5", "mode": "development"}
+    return {"version": VERSION, "phase": 7, "baseline": "2.5", "mode": "development"}
 
 
 @app.get("/api/v1/status")

@@ -95,6 +95,10 @@ def run():
                 click("Run cloud fixture checks")
                 page.get_by_text("8 of 8 fixture checks passed").wait_for()
                 assert page.locator("tbody tr").count() == 8
+                click("Run private fixture checks")
+                page.get_by_text("6 of 6 fixture checks passed",exact=True).wait_for()
+                assert page.locator("tbody tr").count() == 14
+                page.get_by_text("Local OCI registry",exact=True).wait_for()
                 click("Run mock check")
                 page.get_by_text("Discovery succeeded · 2 synthetic items").wait_for()
                 page.get_by_label("Discovery scenario").select_option("empty")
