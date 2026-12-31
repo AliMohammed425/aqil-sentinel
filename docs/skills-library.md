@@ -56,3 +56,13 @@ Stop the isolated feature project and retain its data and keys. Restore the prio
 - [ ] Keep production authorization and independent operational validation separate.
 
 See [observed results](test-results.txt).
+
+## Reviewing synthetic examples
+
+Phase 13 adds three examples for each pending method. Open **AI Analyst → AI Skills Library**, expand a pending entry, and switch between missing, conflicting and matching evidence. The comparison shows one illustrative observation per evidence requirement. Missing and conflicting examples vary the last observation while keeping the others constant. No assigned inventory or model profile is needed.
+
+GET /api/v1/review/skills returns the existing catalog plus an examples object keyed by method ID and scenario. The example download contains the skill reference, a synthetic marker, scenario, comparisons and SHA-256. To verify consistency, remove the top-level sha256 and apply backend.assessment.fingerprint to the remaining JSON. Anyone can recompute this checksum. It provides no signer identity, approval or assurance of compliance.
+
+The comparison uses exact canonical JSON equality against fixed synthetic values. This detects missing observations, type differences and deviations within the illustrated cases. It does not assess real vendor applicability, validate a signature, measure network behavior or interpret a licensed benchmark. Ordered lists are compared in order. The examples are separate from the signed exercise history and cannot be submitted to the approval workflow. Pending methods retain empty tool permissions. No example accepts input, issues an MCP grant, calls a model or changes inventory.
+
+Run python -m pytest -q tests/test_review.py for the comparison tests. Repeat the PostgreSQL browser walkthrough above to check scenario changes and download. To roll back this increment restore the matching backend and static frontend from d9f903b. No database changes are required.

@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from . import exercises, gateway, identity, skills
+from . import exercises, gateway, identity, skill_examples, skills
 from .assessment import fingerprint
 from .intelligence import Inquiry, lookup
 from .model_policy import evaluate, permitted, registry, suggest
@@ -25,7 +25,12 @@ class Analysis(skills.Inputs):
 def library(request: Request, store: identity.Store):
     with store.begin() as db:
         exercises.principal(db, request, "ai.analyze")
-        return {"skills": skills.catalog(), "operations_enabled": False}
+        entries = skills.catalog()
+        return {
+            "skills": entries,
+            "examples": skill_examples.examples(entries),
+            "operations_enabled": False,
+        }
 
 
 def limited(db, user, operation):

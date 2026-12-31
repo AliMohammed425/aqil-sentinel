@@ -206,6 +206,23 @@ def browse(user):
         expect(page.get_by_role("heading", name="AI Skills Library")).to_be_visible()
         page.get_by_text("Browse 17 versioned methods").click()
         expect(page.get_by_text("image-rebuilding · 1.0.0 · pending")).to_be_visible()
+        page.get_by_text("image-rebuilding · 1.0.0 · pending").click()
+        sample = page.get_by_role(
+            "region", name="image-rebuilding synthetic comparison"
+        )
+        selector = sample.get_by_role("combobox")
+        expect(sample.get_by_text("missing", exact=True)).to_be_visible()
+        selector.select_option("conflicting")
+        expect(sample.get_by_text("conflict", exact=True)).to_be_visible()
+        selector.select_option("matching")
+        expect(sample.get_by_text("matched", exact=True)).to_have_count(3)
+        with page.expect_download() as exported:
+            sample.get_by_role("button", name="Download synthetic example").click()
+        assert (
+            exported.value.suggested_filename
+            == "image-rebuilding-matching-synthetic.json"
+        )
+        print("PASS synthetic skill examples and download")
         page.get_by_role("button", name="Review assigned evidence").click(timeout=6000)
         expect(
             page.get_by_text("Human review required · review vendor guidance")

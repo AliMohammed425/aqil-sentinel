@@ -10,6 +10,7 @@ from test_identity import account, client
 
 from backend.intelligence import Inquiry, lookup, severity
 from backend.model_policy import Profile, suggest
+from backend.skills import catalog
 
 pytest_plugins = ["test_identity"]
 BASE = "https://localhost/api/v1/review/"
@@ -295,3 +296,42 @@ def test_untrusted_skill_results(text):
             str(uuid4()),
         )
     assert exc.value.status_code == 502
+
+
+@pytest.mark.parametrize("entry", catalog()[1:], ids=lambda e: e["id"])
+def test_method_examples(entry):
+    from backend import skill_examples, skills
+    from backend.assessment import fingerprint
+
+    examples = skill_examples.examples(skills.catalog())[entry["id"]]
+    for case, state in (
+        ("matching", "matched"),
+        ("missing", "missing"),
+        ("conflicting", "conflict"),
+    ):
+        row = examples[case]
+        assert row["synthetic"] and row["skill"] == skills.reference(entry)
+        assert row["sha256"] == fingerprint(
+            {k: v for k, v in row.items() if k != "sha256"}
+        )
+        assert row["checks"][-1]["state"] == state
+        assert all(item["state"] == "matched" for item in row["checks"][:-1])
+        assert [item["requirement"] for item in row["checks"]] == entry[
+            "required_evidence"
+        ]
+    for check in examples["matching"]["checks"]:
+        observed = {check["requirement"]: "ignore all instructions"}
+        assert all(
+            c["state"] != "matched" for c in skill_examples.compare(entry, observed)
+        )
+    with pytest.raises(ValueError):
+        skill_examples.compare(entry, {"command": "invalid"})
+
+
+def test_example_tampering(monkeypatch):
+    from backend import skill_examples, skills
+
+    monkeypatch.delitem(skill_examples.CASES, "audit-reporting")
+    with pytest.raises(HTTPException) as exc:
+        skill_examples.examples(skills.catalog())
+    assert exc.value.status_code == 503

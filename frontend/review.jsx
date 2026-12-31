@@ -154,7 +154,68 @@ function Advisory({ expired }) {
     </article>
   );
 }
+function EvidenceExample({ name, cases }) {
+  const [scenario, choose] = useState("missing");
+  const example = cases[scenario];
+  return (
+    <section aria-label={name + " synthetic comparison"}>
+      <h4>Synthetic evidence comparison</h4>
+      <p>
+        Illustrative values only. No model, tools or assigned data are used. A
+        match does not establish compliance.
+      </p>
+      <label>
+        Example for {name}
+        <select value={scenario} onChange={(e) => choose(e.target.value)}>
+          <option value="missing">Missing evidence</option>
+          <option value="conflicting">Conflicting evidence</option>
+          <option value="matching">Matching evidence</option>
+        </select>
+      </label>
+      <div className="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Evidence</th>
+              <th>Expected</th>
+              <th>Observed</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {example.checks.map((c) => (
+              <tr key={c.requirement}>
+                <th scope="row">
+                  {c.requirement}
+                  <br />
+                  <small>{c.field}</small>
+                </th>
+                <td>{JSON.stringify(c.expected)}</td>
+                <td>
+                  {c.state === "missing"
+                    ? "Unavailable"
+                    : JSON.stringify(c.observed)}
+                </td>
+                <td>{c.state}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <small>Example SHA-256 · {example.sha256}</small>
+      <button
+        type="button"
+        onClick={() =>
+          download(example, name + "-" + scenario + "-synthetic.json")
+        }
+      >
+        Download synthetic example
+      </button>
+    </section>
+  );
+}
 export default function Review({ phase, me, onExpired }) {
+  const [examples, showExamples] = useState({});
   const [catalog, showCatalog] = useState([]);
   const [models, load] = useState(null),
     [error, fail] = useState(""),
@@ -172,6 +233,7 @@ export default function Review({ phase, me, onExpired }) {
           if (current) {
             load(v[0]);
             showCatalog(v[1]?.skills || []);
+            showExamples(v[1]?.examples || {});
           }
         })
         .catch((e) => {
@@ -277,6 +339,9 @@ export default function Review({ phase, me, onExpired }) {
                   {s.owner} · {s.risk} risk · {s.test_state}
                 </p>
                 <p>Required evidence · {s.required_evidence.join(", ")}</p>
+                {examples[s.id] && (
+                  <EvidenceExample name={s.id} cases={examples[s.id]} />
+                )}
                 <p>Permitted reads · {s.tools.join(", ") || "None"}</p>
                 <details>
                   <summary>Schemas, tests and digest</summary>
