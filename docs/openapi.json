@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AQIL Sentinel",
-    "description": "Phase 9 offline scanner trials; no operational security actions.",
-    "version": "0.9.0-dev"
+    "description": "Phases 10\u201325 offline lifecycle exercises; no operational security actions.",
+    "version": "0.10.0-dev"
   },
   "paths": {
     "/api/v1/identity/login": {
@@ -1092,6 +1092,178 @@
         }
       }
     },
+    "/api/v1/exercises": {
+      "get": {
+        "tags": [
+          "Offline lifecycle exercises"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_exercises_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Offline lifecycle exercises"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_v1_exercises_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Exercise"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises/{exercise}/decision": {
+      "post": {
+        "tags": [
+          "Offline lifecycle exercises"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_v1_exercises__exercise__decision_post",
+        "parameters": [
+          {
+            "name": "exercise",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises/{exercise}/export": {
+      "get": {
+        "tags": [
+          "Offline lifecycle exercises"
+        ],
+        "summary": "Export",
+        "operationId": "export_api_v1_exercises__exercise__export_get",
+        "parameters": [
+          {
+            "name": "exercise",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -1250,6 +1422,31 @@
         ],
         "title": "CompleteEnrollment"
       },
+      "Decision": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "reject"
+            ],
+            "title": "Decision"
+          },
+          "binding": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Binding"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision",
+          "binding"
+        ],
+        "title": "Decision"
+      },
       "EmptyCheck": {
         "properties": {},
         "additionalProperties": false,
@@ -1270,6 +1467,69 @@
           "assertion"
         ],
         "title": "Exchange"
+      },
+      "Exercise": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "missing evidence",
+              "wrong version",
+              "unknown",
+              "conflict",
+              "no fix"
+            ],
+            "title": "Scenario"
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "CIS-CAT",
+              "OpenSCAP"
+            ],
+            "title": "Engine"
+          },
+          "product": {
+            "type": "string",
+            "enum": [
+              "MySQL",
+              "Oracle",
+              "SQL Server",
+              "PostgreSQL",
+              "Application"
+            ],
+            "title": "Product"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "container",
+              "vm"
+            ],
+            "title": "Kind"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "AWS",
+              "Azure",
+              "GCP",
+              "OCI"
+            ],
+            "title": "Provider"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario",
+          "engine",
+          "product",
+          "kind",
+          "provider"
+        ],
+        "title": "Exercise"
       },
       "Grant": {
         "properties": {

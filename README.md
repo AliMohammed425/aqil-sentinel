@@ -1,14 +1,14 @@
-# AQIL Sentinel · Phase 9 offline scanner trials
+# AQIL Sentinel · Offline lifecycle exercises
 
-Local development only. Phases 0–9 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. [Phase 8](docs/phase-8.md) adds read-only image inventory. [Phase 9](docs/phase-9.md) introduces synthetic scanner trials in Scan Center. Phases 10–25 are authorized for continuous development. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
+Local development only. Phases 0–9 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. [Phase 8](docs/phase-8.md) adds read-only image inventory. [Phase 9](docs/phase-9.md) introduces synthetic scanner trials in Scan Center. [Phases 10–25](docs/lifecycle.md) are in continuous development. Start an exercise in CIS Assessments. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
 
 ## Start in WSL 2
 
 Read the [Phase 3 storage and rollback guide](docs/phase-3.md) before any upgrade. Use a new volume for local review. The migration service owns the schema and the app uses a separate restricted login. SQLite supports identity fixtures only and reports not ready.
 
-1. Use a fresh project name (for example, export `COMPOSE_PROJECT_NAME=aqil-phase9-local` in each shell). Check port 8000 is free before startup. Never reuse a later-phase database. Use Python 3.12 and Docker Compose v2. Run `python -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -r requirements-test.txt`.
+1. Use a fresh project name (for example, export `COMPOSE_PROJECT_NAME=aqil-integration-local` in each shell). Check port 8000 is free before startup. Never reuse a later-phase database. Use Python 3.12 and Docker Compose v2. Run `python -m venv .venv`, `source .venv/bin/activate`, then `python -m pip install -r requirements-test.txt`.
 2. For a new installation copy .env.example to .env and run `chmod 600 .env`. Generate separate values for POSTGRES_PASSWORD, APP_DB_PASSWORD and IDENTITY_KEY by running `python -c "import secrets; print(secrets.token_hex(32))"` three times in a private terminal. Keep AUTH_MODE=local. Preserve existing keys and back them up separately. Key loss prevents MFA decryption and audit verification.
-3. Run `docker compose config --quiet` and `docker compose up -d --build`. Check http://localhost:8000/api/v1/ready and `docker compose exec -T app alembic current`. Expected revision is 0008_scanner_trials. Leave MCP_TARGETS unset for local review. Host-side worker tests require Linux with libseccomp2.
+3. Run `docker compose config --quiet` and `docker compose up -d --build`. Check http://localhost:8000/api/v1/ready and `docker compose exec -T app alembic current`. Expected revision is 0009_exercises. Leave MCP_TARGETS unset for local review. Host-side worker tests require Linux with libseccomp2.
 4. Follow [enrollment, API usage, federation configuration and validation](docs/phase-2.md). No default password. Open http://localhost:8000 and choose **Activate a new account** for first use. After activation, wait for a fresh MFA code before signing in.
 5. Use `docker compose down` to stop and retain data. Never share .env, the enrollment file or database dumps.
 

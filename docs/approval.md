@@ -12,7 +12,7 @@
 | 7 | v0.7.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `e26ceb4`) |
 | 8 | v0.8.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `2439d8a`) |
 | 9 | v0.9.0-dev | Accepted 2026-12-31 at `85572d1`. Live validation deferred |
-| 10–25 | — | Continuous development authorized 2026-12-31 without intermediate acceptance pauses |
+| 10–25 | v0.10.0-dev integration | Continuous development authorized 2026-12-31 without intermediate acceptance pauses |
 
 ## Phase 7 acceptance
 
@@ -105,3 +105,13 @@ Local-only unauthenticated service; no operational endpoints or real security da
 - [x] Check operator isolation, append-only storage and exact fixture recovery.
 - [ ] Validate real adapter behavior and native report retention. Live execution is disabled.
 - [x] Owner accepted Phase 9 with live validation outstanding.
+
+## Continuous development review
+
+The owner removed intermediate development pauses on 2026-12-31. Phases 10–25 remain unaccepted. See [validation matrix](lifecycle.md) and [local results](test-results.txt).
+
+- [x] Keep live actions disabled and exercise local assessment, independent review and signed export.
+- [x] Verify rollout remains blocked on incomplete evidence.
+- [x] Preserve synthetic review history across PostgreSQL backup and restore.
+- [ ] Resolve outstanding items per phase in the matrix.
+- [ ] Complete independent security, risk and production review before any rollout.

@@ -19,12 +19,18 @@ export const groups = {
     ["AI Analyst", 13],
     ["Approvals", 14],
     ["Image Factory", 15],
+    ["VM Factory", 16],
+    ["Hardening", 17],
+    ["Validation", 18],
     ["Deployment", 19],
   ],
   Governance: [
     ["Compliance Frameworks", 20],
     ["Evidence Library", 21],
     ["Monitoring", 22],
+    ["AI Governance", 23],
+    ["Integration Review", 24],
+    ["Pilot Readiness", 25],
   ],
   Administration: [
     ["Data & Evidence Storage", 3],

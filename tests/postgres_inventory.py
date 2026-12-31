@@ -412,6 +412,32 @@ def exercise(cid, uri, password):
         db.transaction(),
     ):
         db.execute("DELETE FROM scanner_trials")
+    exercises = "https://localhost/api/v1/exercises"
+    exercise = user.post(
+        exercises,
+        json={
+            "kind": "vm",
+            "provider": "Azure",
+            "engine": "OpenSCAP",
+            "product": "PostgreSQL",
+            "scenario": "unknown",
+        },
+    )
+    assert exercise.status_code == 201
+    original_request = exercise.json()["request"]
+    assert user.get(exercises).json()["items"][0]["request"] == original_request
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(
+        RuntimeError, match="Refusing to discard lifecycle review history"
+    ):
+        command.downgrade(cfg, "0008_scanner_trials")
+    os.environ["DATABASE_URL"] = web_url
+    with (
+        psycopg.connect(uri) as db,
+        pytest.raises(errors.CheckViolation),
+        db.transaction(),
+    ):
+        db.execute("DELETE FROM review_exercises")
     assert user.post("logout").status_code == 200
     assert (
         user.post(
@@ -449,6 +475,11 @@ def exercise(cid, uri, password):
     with psycopg.connect(uri.replace("/inventory", "/restored")) as db:
         check(db, source)
         assert db.execute("SELECT status FROM adapter_checks").fetchone() == ("failed",)
+        restored = db.execute("SELECT record FROM review_exercises").fetchone()[0]
+        assert json.loads(restored) == original_request
+        print(
+            "PASS restricted lifecycle exercise retention, downgrade refusal and exact recovery"
+        )
         report = db.execute("SELECT report FROM scanner_trials").fetchone()[0]
         assert json.loads(report) == original_trial
         print("PASS restored original offline trial and raw fixture output")

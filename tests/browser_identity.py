@@ -91,6 +91,17 @@ def run():
                 field("Password", credentials["password"])
                 field("Authenticator code", credentials["code"])
                 click("Sign in")
+                click("CIS Assessments")
+                page.get_by_label("Scenario",exact=True).select_option("conflict")
+                click("Create exercise")
+                page.locator(".exercise strong",has_text="conflict").wait_for()
+                click("Approvals")
+                page.get_by_text("Independent admin required",exact=False).wait_for()
+                assert page.get_by_role("button",name="Approve exercise").count()==0
+                click("Evidence Library")
+                with page.expect_download() as exported:
+                    page.get_by_text("Download signed exercise JSON").click()
+                assert exported.value.suggested_filename.endswith(".json")
                 click("Scan Center")
                 page.get_by_label("Trial scenario").select_option("stale")
                 click("Run offline trial")

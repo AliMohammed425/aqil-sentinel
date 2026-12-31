@@ -50,6 +50,7 @@ def main():
                 "tests/test_cloud.py",
                 "tests/test_private.py",
                 "tests/test_scanners.py",
+                "tests/test_exercises.py",
                 "-q",
                 "--tb=short",
             ],

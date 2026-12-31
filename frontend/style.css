@@ -464,3 +464,9 @@ td button {
 .trial details {padding: .75rem 0; border-top: 1px solid #343942;}
 .trial summary {cursor: pointer;}
 .trial summary strong {color: #a9b7ff;}
+.exercise {margin: 1rem 0; overflow-wrap:anywhere}
+.exercise .grid {margin: 1rem 0}
+.exercise strong,.exercise select {display:block;margin-top:.45rem;max-width:100%}
+.exercise summary {padding:.7rem 0;cursor:pointer;border-top:1px solid var(--line)}
+.exercise pre {white-space:pre-wrap;max-height:18rem;overflow:auto;background:var(--panel);padding:.9rem}
+.exercise a {color:#acbaff}

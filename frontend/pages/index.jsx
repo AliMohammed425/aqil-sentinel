@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Menu,
 } from "lucide-react";
+import Exercises from "../exercises";
 import Trials from "../scanners";
 import Inventory from "../inventory";
 import Adapters from "../adapters";
@@ -179,7 +180,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>AQIL Sentinel · Offline scanner trials</title>
+        <title>AQIL Sentinel · Offline lifecycle</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       {name === "Sign in" ? (
@@ -209,12 +210,13 @@ export default function Home() {
                       ? [["Audit log", 2]]
                       : []),
                   ].map(([title, n]) => {
+                    if (n >= 10 && (!me || me.kind === "emergency")) return null;
                     if (n === 8 && (!me || me.kind === "emergency"))
                       return null;
                     if (n === 5 && !adaptersAllowed) return null;
                     if (title === "Local Users" && !admin) return null;
                     if (title === "MCP Gateway" && !me) return null;
-                    const Icon = icons[title] || LockKeyhole;
+                    const Icon = icons[title] || (n >= 10 ? Layers : LockKeyhole);
                     return (
                       <button
                         key={title}
@@ -232,7 +234,7 @@ export default function Home() {
           </aside>
           <main>
             <header>
-              <small>Development workspace / Phase 8</small>
+              <small>Development workspace · Phases 10–25</small>
               <div className="bar">
                 {me && (
                   <span>
@@ -286,6 +288,8 @@ export default function Home() {
                 )
               ) : name === "MCP Gateway" && me ? (
                 <Gateway me={me} onExpired={clear} />
+              ) : phase >= 10 && me && me.kind !== "emergency" ? (
+                <Exercises key={phase} me={me} phase={phase} onExpired={clear} />
               ) : name === "Scan Center" && me && me.kind !== "emergency" ? (
                 <Trials onExpired={clear} canRun={admin || me.role === "Analyst"} />
               ) : name === "Image Inventory" &&

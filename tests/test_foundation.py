@@ -13,7 +13,7 @@ def test_health():
 
 
 def test_version():
-    assert client.get("/api/v1/version").json()["version"] == "0.9.0-dev"
+    assert client.get("/api/v1/version").json()["version"] == "0.10.0-dev"
 
 
 def test_gate():
