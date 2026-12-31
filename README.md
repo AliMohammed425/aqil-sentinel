@@ -1,6 +1,6 @@
 # AQIL Sentinel · Offline lifecycle exercises
 
-Local development only. Phases 0–9 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. [Phase 8](docs/phase-8.md) adds read-only image inventory. [Phase 9](docs/phase-9.md) introduces synthetic scanner trials in Scan Center. [Phases 10–25](docs/lifecycle.md) are in continuous development. Start an exercise in CIS Assessments. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
+Local development only. Phases 0–9 are approved with [live public cloud validation deferred](docs/phase-6.md). [Phase 7](docs/phase-7.md) adds six offline private infrastructure checks to **Infrastructure Integrations**. The [adapter framework](docs/phase-5.md) uses synthetic data in the dashboard. [Phase 8](docs/phase-8.md) adds read-only image inventory. [Phase 9](docs/phase-9.md) introduces synthetic scanner trials in Scan Center. [Phases 10–25](docs/lifecycle.md) are in continuous development. Start an exercise or [review local XCCDF reports](docs/phase-10.md) in CIS Assessments. The [MCP gateway](docs/phase-4.md) permits scoped reads and diagnostics. No scans, builds, releases, deployments or inventory changes.
 
 ## Start in WSL 2
 

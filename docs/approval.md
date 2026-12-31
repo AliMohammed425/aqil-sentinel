@@ -115,3 +115,8 @@ The owner removed intermediate development pauses on 2026-12-31. Phases 10–25 
 - [x] Preserve synthetic review history across PostgreSQL backup and restore.
 - [ ] Resolve outstanding items per phase in the matrix.
 - [ ] Complete independent security, risk and production review before any rollout.
+
+### Phase 10 local review progress
+
+- [x] Compare compatible synthetic XCCDF results and block mismatched metadata in Chromium.
+- [ ] Validate authorized native samples and manual evidence against applicable licensed profiles. See [viewer scope](phase-10.md).

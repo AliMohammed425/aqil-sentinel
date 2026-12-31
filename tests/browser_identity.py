@@ -10,6 +10,7 @@ import time
 from urllib.request import urlopen
 
 import pyotp
+from browser_report import review
 from alembic import command
 from alembic.config import Config
 from playwright.sync_api import sync_playwright
@@ -92,6 +93,7 @@ def run():
                 field("Authenticator code", credentials["code"])
                 click("Sign in")
                 click("CIS Assessments")
+                review(page)
                 page.get_by_label("Scenario",exact=True).select_option("conflict")
                 click("Create exercise")
                 page.locator(".exercise strong",has_text="conflict").wait_for()

@@ -1,3 +1,4 @@
+import ReportReview from "./report-review";
 import { useState, useEffect } from "react";
 
 const fields = {
@@ -87,6 +88,7 @@ export default function Exercises({ me, phase, onExpired }) {
           Refresh exercises
         </button>
       </div>
+      {phase === 10 && <ReportReview />}
       {phase === 10 && me.role !== "Auditor" && (
         <article className="card exercise">
           <h2>New assessment exercise</h2>

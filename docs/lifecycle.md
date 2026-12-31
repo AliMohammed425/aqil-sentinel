@@ -16,7 +16,7 @@ Follow the [README](../README.md) in a fresh WSL Compose project. Use synthetic 
 
 | Phase | Implemented locally | Outstanding |
 |---|---|---|
-| 10 | Version, profile and manual evidence checks | Licensed mapping, native CIS-CAT and OpenSCAP reports and CAT exports |
+| 10 | Version, profile and manual evidence checks plus [local XCCDF comparison](phase-10.md) | Licensed mapping, native CIS-CAT and OpenSCAP reports and CAT exports |
 | 11 | Package matching, unknown and conflicting advisories, vendor fix and mitigation review | Vendor feeds, backports, CVSS, KEV and EPSS enrichment. Missing metrics remain null |
 | 12 | Explicit model selection policy with local-only egress denial | Real registry, vault and model evaluation |
 | 13 | Deterministic recommendations with evidence hashes and restricted actions | Approved inference and MCP orchestration |
