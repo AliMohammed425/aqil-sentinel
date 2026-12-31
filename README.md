@@ -1,6 +1,6 @@
 # AQIL Sentinel — Phase 1 / v0.1.0
 
-**Development only.** Phase 0 approved by the product owner on 2026-12-30. Phase 1 awaits acceptance; Phase 2 and all subsequent phases remain locked. Approved baseline: Master Design v2.5 and prototype v2.5.
+**Development only.** Phase 0 approved by the product owner on 2026-12-30. Phase 1 approved on 2026-12-31. Phase 2 and all subsequent phases remain locked. Approved baseline: Master Design v2.5 and prototype v2.5.
 
 ## Quick start (Docker Compose)
 1. Install Docker Engine/Desktop with Compose v2 or later. In a shared checkout, first run `export COMPOSE_PROJECT_NAME=aqil-phase1-review` in each shell to isolate Phase 1 from other database volumes. Never point this branch at a later schema.

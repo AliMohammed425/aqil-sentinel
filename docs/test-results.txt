@@ -68,3 +68,8 @@ PASS docker compose stop (isolated). Volume retained. No PostgreSQL downgrade.
 Security review covered route exposure, headers, error handling, logging,
 Docker context and bindings. Verified app UID 10001 and just three frontend
 files in the image. No dependency CVE scan. Local unauthenticated use only.
+
+2026-12-31 | After owner acceptance of d761103
+PASS python -m pytest -q (10 passed, one Starlette/AnyIO warning),
+node --check frontend/app.js and python tests/browser_smoke.py.
+API gate and Chromium roadmap reflect approval of Phases 0 and 1 only.

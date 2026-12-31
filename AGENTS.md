@@ -4,7 +4,7 @@
 These instructions apply repository-wide. Follow the product owner's explicit phase approvals, approved Master Product & Development Design v2.5, and the current register in `docs/approval.md`. Do not assume that a request to validate, upload, or review code approves a development phase. If the design document is unavailable, do not invent missing requirements.
 
 - Phase 0: approved on 2026-12-30.
-- Phase 1 (v0.1.0): implementation submitted; acceptance pending.
+- Phase 1 (v0.1.0): approved on 2026-12-31.
 - Phases 2–25: locked. Do not implement or enable them until the owner explicitly approves the preceding phase and authorizes the next one.
 - Update this status and the approval register only with documented owner authorization. Never fabricate approvals, merge a phase automatically, or bypass validation.
 
@@ -46,4 +46,4 @@ For Phase 1, run from the repository root:
 - `docker compose up -d --build`; verify health and readiness via localhost and check actual PostgreSQL migration state.
 - `python -m playwright install --with-deps chromium` and `python tests/browser_smoke.py` where supported.
 
-Phase 1 is local-only and unauthenticated. Do not expose it publicly, enter real data, or enable operational security endpoints. Actual PostgreSQL, Docker startup and browser acceptance remain outstanding until verified. Do not claim SQLite tests prove PostgreSQL compatibility. Record commands, pass/fail results and blockers; never fabricate or recycle prior test results as newly executed. Keep simulated data clearly labeled. Report changes, remaining risks and any deviations to the owner. Stop at the current phase review gate.
+Phase 1 is local-only and unauthenticated. Do not expose it publicly, enter real data, or enable operational security endpoints. See docs/test-results.txt for PostgreSQL, Docker and browser validation evidence. Do not claim SQLite tests prove PostgreSQL compatibility. Record commands, pass/fail results and blockers; never fabricate or recycle prior test results as newly executed. Keep simulated data clearly labeled. Report changes, remaining risks and any deviations to the owner. Stop at the current phase review gate.

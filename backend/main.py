@@ -33,7 +33,7 @@ def version():
 
 @app.get('/api/v1/status')
 def status():
-    return {'phase_0':'approved','phase_1':'awaiting_review','phase_2':'locked','operations_enabled':False,'database_configured':bool(URL)}
+    return {'phase_0':'approved','phase_1':'approved','phase_2':'locked','operations_enabled':False,'database_configured':bool(URL)}
 
 @app.get('/api/v1/ready')
 def ready():

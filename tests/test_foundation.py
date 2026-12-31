@@ -5,7 +5,7 @@ def test_health():
     r=client.get('/api/v1/health'); assert r.json()['status']=='ok'; assert r.headers['x-request-id']; assert r.headers['x-frame-options']=='DENY'
 def test_version(): assert client.get('/api/v1/version').json()['version']=='0.1.0'
 def test_gate():
-    s=client.get('/api/v1/status').json(); assert s['phase_0']=='approved' and s['phase_2']=='locked' and not s['operations_enabled']
+    s=client.get('/api/v1/status').json(); assert s['phase_0']=='approved' and s['phase_1']=='approved' and s['phase_2']=='locked' and not s['operations_enabled']
 def test_no_database(monkeypatch):
     monkeypatch.setattr(main,'URL',''); assert client.get('/api/v1/ready').status_code==503
 def test_no_privileged_endpoints():

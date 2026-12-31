@@ -15,6 +15,7 @@ try:
         if os.getenv('DASHBOARD_SCREENSHOT'):
             page.screenshot(path=os.environ['DASHBOARD_SCREENSHOT'],full_page=True)
         page.get_by_role('button',name='Development Roadmap',exact=True).click(); assert page.locator('.step').count()==26
+        expect(page.locator(".step span:last-child")).to_have_text(["Approved"] * 2 + ["Locked"] * 24)
         page.get_by_role('button',name='Scan Center',exact=True).click(); assert 'intentionally locked' in page.locator('#content').inner_text()
         page.get_by_role('button',name='Overview',exact=True).click(); page.get_by_role('button',name='Refresh status').click(); expect(page.locator("#health")).to_have_text("Online")
         page.route("**/api/v1/ready", lambda route: route.fulfill(status=503, json={"status": "ready"}))

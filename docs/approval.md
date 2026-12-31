@@ -3,7 +3,7 @@
 | Phase | Version | Decision |
 |---|---|---|
 | 0 | Design v2.5 | Approved by user 2026-12-30 |
-| 1 | v0.1.0 | Submitted for review; not approved |
+| 1 | v0.1.0 | Approved by product owner 2026-12-31 (reviewed commit `d761103`) |
 | 2–25 | — | Locked |
 
 | Acceptance item | Result |
@@ -17,7 +17,7 @@
 | React/Next.js stack | Provisional deviation; review required |
 | Persistent audit logging, authentication, full inventory | Deferred per roadmap |
 
-See [validation evidence](test-results.txt). Owner acceptance and frontend stack decision remain pending.
+See [validation evidence](test-results.txt). The frontend stack decision remains pending. Phase 2 requires separate authorization.
 
 ## Release notes
 
