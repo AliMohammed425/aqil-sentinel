@@ -11,7 +11,7 @@
 | 6 | v0.6.0-dev | Accepted by product owner 2026-12-31 with live cloud validation deferred (reviewed commit `a817d15`) |
 | 7 | v0.7.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `e26ceb4`) |
 | 8 | v0.8.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `2439d8a`) |
-| 9 | — | Development authorized. Acceptance pending |
+| 9 | v0.9.0-dev | Offline trials in development. Acceptance pending |
 | 10–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
 ## Phase 7 acceptance
@@ -97,3 +97,11 @@ Local-only unauthenticated service; no operational endpoints or real security da
 - [x] Verify history after restart and restore, scoped versions, hidden links and revocation.
 - [x] Exercise Chromium navigation and local Compose readiness.
 - [x] Owner accepted [image inventory](phase-8.md) on 2026-12-31. See [results](test-results.txt).
+
+## Phase 9 offline trial review
+
+- [x] Verify selected fixture profiles and linked repeats in [Scan Center](phase-9.md).
+- [x] Display stale, missing, partial, interrupted and unsupported coverage.
+- [x] Check operator isolation, append-only storage and exact fixture recovery.
+- [ ] Validate real adapter behavior and native report retention. Live execution is disabled.
+- [ ] Product owner acceptance. Phase 10 remains locked.

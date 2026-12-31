@@ -49,6 +49,7 @@ def main():
                 "tests/test_adapters.py",
                 "tests/test_cloud.py",
                 "tests/test_private.py",
+                "tests/test_scanners.py",
                 "-q",
                 "--tb=short",
             ],

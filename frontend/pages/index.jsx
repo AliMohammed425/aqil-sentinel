@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Menu,
 } from "lucide-react";
+import Trials from "../scanners";
 import Inventory from "../inventory";
 import Adapters from "../adapters";
 import Gateway from "../gateway";
@@ -25,6 +26,7 @@ import { api } from "../api";
 const icons = {
   Overview: LayoutDashboard,
   "Image Inventory": Layers,
+  "Scan Center": ShieldCheck,
   "MCP Gateway": Plug,
   "Infrastructure Integrations": Boxes,
   "Development Roadmap": Map,
@@ -177,7 +179,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>AQIL Sentinel · Image inventory</title>
+        <title>AQIL Sentinel · Offline scanner trials</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       {name === "Sign in" ? (
@@ -288,6 +290,8 @@ export default function Home() {
                 )
               ) : name === "MCP Gateway" && me ? (
                 <Gateway me={me} onExpired={clear} />
+              ) : name === "Scan Center" && me && me.kind !== "emergency" ? (
+                <Trials onExpired={clear} canRun={admin || me.role === "Analyst"} />
               ) : name === "Image Inventory" &&
                 me &&
                 me.kind !== "emergency" ? (

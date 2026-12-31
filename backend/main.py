@@ -12,10 +12,10 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from backend import federation, gateway, identity, inventory
+from backend import federation, gateway, identity, inventory, scanners
 from backend.adapters import api as adapters
 
-VERSION = "0.8.0-dev"
+VERSION = "0.9.0-dev"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aqil")
 app = FastAPI(
@@ -23,7 +23,7 @@ app = FastAPI(
     redoc_url=None,
     title="AQIL Sentinel",
     version=VERSION,
-    description="Phase 8 scoped image inventory; no operational security actions.",
+    description="Phase 9 offline scanner trials; no operational security actions.",
 )
 URL = os.getenv("DATABASE_URL", "")
 
@@ -34,6 +34,7 @@ app.include_router(identity.router)
 app.include_router(gateway.router)
 app.include_router(adapters.router)
 app.include_router(inventory.router)
+app.include_router(scanners.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -71,7 +72,7 @@ def health():
 
 @app.get("/api/v1/version")
 def version():
-    return {"version": VERSION, "phase": 8, "baseline": "2.5", "mode": "development"}
+    return {"version": VERSION, "phase": 9, "baseline": "2.5", "mode": "development"}
 
 
 @app.get("/api/v1/status")
@@ -115,7 +116,7 @@ def ready():
                 conn.execute(
                     text("SELECT version_num FROM alembic_version")
                 ).scalar_one()
-                != "0007_inventory_reads"
+                != "0008_scanner_trials"
             ):
                 return JSONResponse(status_code=503, content={"status": "not_ready", "database": "schema_mismatch"})
             if conn.dialect.name != "postgresql":
@@ -150,6 +151,13 @@ def ready():
                 AND NOT has_table_privilege('public.adapter_checks', 'UPDATE,DELETE,TRUNCATE')
             """)):
                 raise RuntimeError("Adapter check isolation unavailable")
+            conn.execute(text("SELECT id FROM scanner_trials WHERE 1=0"))
+            if not conn.scalar(text("""
+                SELECT row_security_active('public.scanner_trials')
+                AND has_table_privilege('public.scanner_trials', 'INSERT')
+                AND NOT has_table_privilege('public.scanner_trials', 'UPDATE,DELETE,TRUNCATE')
+            """)):
+                raise RuntimeError("Scanner trial isolation unavailable")
             if not conn.scalar(text("SELECT has_function_privilege('public.inventory_read(text,uuid,text,integer)', 'EXECUTE')")):
                 raise RuntimeError("Scoped inventory unavailable")
             identity.key("check")

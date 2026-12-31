@@ -91,6 +91,13 @@ def run():
                 field("Password", credentials["password"])
                 field("Authenticator code", credentials["code"])
                 click("Sign in")
+                click("Scan Center")
+                page.get_by_label("Trial scenario").select_option("stale")
+                click("Run offline trial")
+                page.get_by_text("stale fixture feed",exact=True).wait_for()
+                click("Repeat trial")
+                page.get_by_text("Repeat of ",exact=False).wait_for()
+                assert page.locator(".trial").count()==2
                 click("Infrastructure Integrations")
                 click("Run cloud fixture checks")
                 page.get_by_text("8 of 8 fixture checks passed").wait_for()

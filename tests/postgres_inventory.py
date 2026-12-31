@@ -386,6 +386,32 @@ def exercise(cid, uri, password):
     with pytest.raises(RuntimeError, match="Refusing to discard adapter check history"):
         command.downgrade(cfg, "0005_gateway")
     os.environ["DATABASE_URL"] = web_url
+    trials = "https://localhost/api/v1/scanner-trials"
+    result = user.post(
+        trials,
+        json={"tools": ["Syft"], "checkpoint": "baseline", "scenario": "partial"},
+    )
+    assert result.status_code == 201
+    original_trial = result.json()
+    assert user.get(trials).json()["items"][0]["status"] == "coverage gap"
+    with (
+        psycopg.connect(
+            uri.replace("postgres:" + password, "aqil_web_local:" + web_password)
+        ) as web,
+        pytest.raises(errors.InsufficientPrivilege),
+        web.transaction(),
+    ):
+        web.execute("UPDATE scanner_trials SET report=report")
+    os.environ["DATABASE_URL"] = url
+    with pytest.raises(RuntimeError, match="Refusing to discard scanner trial history"):
+        command.downgrade(cfg, "0007_inventory_reads")
+    os.environ["DATABASE_URL"] = web_url
+    with (
+        psycopg.connect(uri) as db,
+        pytest.raises(errors.CheckViolation),
+        db.transaction(),
+    ):
+        db.execute("DELETE FROM scanner_trials")
     assert user.post("logout").status_code == 200
     assert (
         user.post(
@@ -423,6 +449,9 @@ def exercise(cid, uri, password):
     with psycopg.connect(uri.replace("/inventory", "/restored")) as db:
         check(db, source)
         assert db.execute("SELECT status FROM adapter_checks").fetchone() == ("failed",)
+        report = db.execute("SELECT report FROM scanner_trials").fetchone()[0]
+        assert json.loads(report) == original_trial
+        print("PASS restored original offline trial and raw fixture output")
     print("PASS restored assessment history, lineage, audit and tenant isolation")
 
 

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "AQIL Sentinel",
-    "description": "Phase 8 scoped image inventory; no operational security actions.",
-    "version": "0.8.0-dev"
+    "description": "Phase 9 offline scanner trials; no operational security actions.",
+    "version": "0.9.0-dev"
   },
   "paths": {
     "/api/v1/identity/login": {
@@ -971,6 +971,127 @@
         }
       }
     },
+    "/api/v1/scanner-trials": {
+      "get": {
+        "tags": [
+          "Synthetic scanner trials"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_scanner_trials_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Synthetic scanner trials"
+        ],
+        "summary": "Run",
+        "operationId": "run_api_v1_scanner_trials_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/scanner-trials/{trial}/repeat": {
+      "post": {
+        "tags": [
+          "Synthetic scanner trials"
+        ],
+        "summary": "Repeat",
+        "operationId": "repeat_api_v1_scanner_trials__trial__repeat_post",
+        "parameters": [
+          {
+            "name": "trial",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Trial"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -1389,6 +1510,54 @@
           "Auditor"
         ],
         "title": "Role"
+      },
+      "Selection": {
+        "properties": {
+          "tools": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "Trivy",
+                "Grype",
+                "OSV-Scanner",
+                "Syft",
+                "Clair"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Tools"
+          },
+          "checkpoint": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "candidate",
+              "post-deployment"
+            ],
+            "title": "Checkpoint"
+          },
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "interrupted",
+              "stale",
+              "missing-manifest",
+              "partial"
+            ],
+            "title": "Scenario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tools",
+          "checkpoint",
+          "scenario"
+        ],
+        "title": "Selection"
       },
       "StartEnrollment": {
         "properties": {

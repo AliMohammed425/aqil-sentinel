@@ -460,3 +460,7 @@ td button {
   margin: 5px 0 0;
   overflow-wrap: anywhere;
 }
+.trial {overflow-wrap: anywhere; margin-top: 1rem;}
+.trial details {padding: .75rem 0; border-top: 1px solid #343942;}
+.trial summary {cursor: pointer;}
+.trial summary strong {color: #a9b7ff;}

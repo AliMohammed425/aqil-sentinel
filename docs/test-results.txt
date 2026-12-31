@@ -276,3 +276,11 @@ PASS frontend build, python -m pytest -q tests/test_foundation.py and python tes
 - Isolated Compose config, build and startup passed on localhost port 18768. Checked Alembic current, readiness, restricted grants, anonymous adapter denial, operations disabled and 26 roadmap entries. Stopped review stack with volume retained.
 - Live cloud validation remains deferred. No live private infrastructure tests or production approval.
 2026-12-31 Phase 8 acceptance update. Foundation tests 10 passed with one deprecation warning. Frontend build and Chromium smoke passed including roadmap and disabled scan page.
+
+2026-12-31 Phase 9 offline trial increment
+- pip check, schema comparison and Ruff checks on the scanner API, migration and scanner/inventory tests passed.
+- Initial pytest before frontend export failed three static-file checks. After npm ci and npm run build, python -m pytest -q passed 131 tests. python tests/postgres_identity.py passed 112 tests on disposable PostgreSQL. Each suite reported one Starlette/AnyIO deprecation warning.
+- python tests/browser_smoke.py and AQIL_TEST_QR=1 python tests/browser_identity.py passed including anonymous lockout, signed-in stale fixture coverage and linked repeat.
+- Isolated Compose config, build and startup passed on loopback port 18769. Readiness succeeded after startup retries. Alembic current returned 0008_scanner_trials (head). Anonymous trial history returned 401. Stopped the project and retained its volume.
+- Initial inventory integration run reached the new history protection before older downgrade checks. Reordered setup to exercise each guard independently. AQIL_TEST_INVENTORY_BROWSER=1 PYTHONPATH=. python tests/postgres_inventory.py then passed, including restricted grants, deletion denial, downgrade refusal, restart, inventory navigation and exact recovery of raw trial data from a PostgreSQL dump.
+- All scanner outputs were synthetic. Native scanner execution, feeds, coverage and report formats remain unverified.
