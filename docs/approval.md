@@ -8,12 +8,13 @@
 | 3 | v0.3.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `31044b0`) |
 | 4 | v0.4.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `0136cbb`) |
 | 5 | v0.5.0-dev | Accepted by product owner 2026-12-31 (reviewed commit `85ef45b`) |
-| 6 | v0.6.0-dev | Development authorized 2026-12-31. Acceptance pending |
-| 7–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
+| 6 | v0.6.0-dev | Accepted by product owner 2026-12-31 with live cloud validation deferred (reviewed commit `a817d15`) |
+| 7 | v0.7.0-dev | Development authorized 2026-12-31. Acceptance pending |
+| 8–25 | — | Requested in sequence on 2026-12-31. Each phase awaits acceptance of its predecessor |
 
-## Phase 6 development
+## Phase 6 acceptance
 
-The [public cloud bindings](phase-6.md) provide local contract checks for AWS, Azure, GCP and Oracle Cloud. See [test results](test-results.txt). No live provider has been accepted. Phase 7 awaits Phase 6 acceptance.
+The [public cloud bindings](phase-6.md) provide local contract checks for AWS, Azure, GCP and Oracle Cloud. See [test results](test-results.txt). No live provider has been accepted. Live validation remains deferred for all four providers.
 
 ## Phase 5 acceptance
 

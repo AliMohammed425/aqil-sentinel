@@ -99,8 +99,8 @@ function Overview() {
         <a href="/openapi.json">OpenAPI contract</a>
       </div>
       <div className="notice">
-        Provider adapter checks use synthetic data only. Infrastructure and
-        security operations are locked.
+        Live cloud validation is deferred. Adapter checks use synthetic data
+        only. Infrastructure and security operations are locked.
       </div>
     </>
   );
@@ -245,9 +245,9 @@ export default function Home() {
                         {String(i).padStart(2, "0")} · {p}
                       </span>
                       <small>
-                        {i < 6
+                        {i < 7
                           ? "Approved"
-                          : i === 6
+                          : i === 7
                             ? "In development"
                             : "Locked"}
                       </small>

@@ -234,3 +234,6 @@ PASS docker compose config --quiet and up -d --build on isolated loopback
 OPEN All provider tests used local SDK-shaped fixtures. Live AWS, Azure,
      GCP and Oracle Cloud SDK clients, broker and per-provider inventory
      acceptance remain unverified. No live accounts, credentials or data used.
+
+2026-12-31 | Owner accepted Phase 6 at a817d15 with live cloud checks deferred.
+PASS frontend build, python -m pytest -q tests/test_foundation.py and python tests/browser_smoke.py. Phase 7 authorized, Phase 8 locked.

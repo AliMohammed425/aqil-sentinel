@@ -1,6 +1,6 @@
 # Phase 6 · Public cloud adapters · 0.6.0-dev
 
-The owner accepted Phase 5 and authorized Phase 6 on 2026-12-31. Master Design v2.5 sections 17 and 23 require read-only inventory acceptance per provider. This development build covers the initial four providers. Live acceptance is outstanding for all four. IBM Cloud, Alibaba Cloud and DigitalOcean remain incremental work. Phase 7 is locked.
+The owner accepted Phase 5 and authorized Phase 6 on 2026-12-31. Master Design v2.5 sections 17 and 23 require read-only inventory acceptance per provider. This development build covers the initial four providers. Live acceptance is outstanding for all four. IBM Cloud, Alibaba Cloud and DigitalOcean remain incremental work. The owner accepted the offline scope on 2026-12-31 and authorized Phase 7.
 
 ## Release notes and setup
 
@@ -33,7 +33,7 @@ Before any live run, obtain owner authorization for the provider, target, region
 - [ ] Azure live gallery and ACR acceptance
 - [ ] GCP live Compute and Artifact Registry acceptance
 - [ ] Oracle Cloud live custom image and registry acceptance
-- [ ] Owner acceptance of Phase 6
+- [x] Owner accepted Phase 6 at `a817d15` with live cloud validation deferred.
 
 ## Validation and rollback
 

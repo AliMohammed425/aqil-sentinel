@@ -1,6 +1,6 @@
 # AQIL Sentinel · Phase 6 public cloud adapters
 
-Local development only. Phases 0–5 are approved. The [Phase 5 adapter framework](docs/phase-5.md) is accepted. Its Admin checks use synthetic VM and OCI records without contacting a provider. The [Phase 6 cloud bindings](docs/phase-6.md) use offline service fixtures. Per-provider live inventory acceptance is outstanding. Phases 7–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and status diagnostics. No scans, builds, releases, deployments or inventory changes. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
+Local development only. Phases 0–6 are approved. Phase 6 live cloud validation is deferred. The [Phase 5 adapter framework](docs/phase-5.md) is accepted. Its Admin checks use synthetic VM and OCI records without contacting a provider. The [Phase 6 cloud bindings](docs/phase-6.md) use offline service fixtures. Per-provider live inventory acceptance is outstanding. Phase 7 development is authorized. Phases 8–25 remain locked. The [MCP gateway](docs/phase-4.md) permits scoped reads and status diagnostics. No scans, builds, releases, deployments or inventory changes. The React and Next.js dashboard is served from a static export by FastAPI. Service overview is public on loopback. Identity APIs enforce authentication separately. Use synthetic data.
 
 ## Start in WSL 2
 
